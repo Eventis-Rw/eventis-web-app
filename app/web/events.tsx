@@ -1,0 +1,788 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { getEventTiming } from "../lib/event-timing";
+import { useState } from "react";
+import { FeaturedOrganisers } from "./community";
+import { Stories } from "./stories";
+import { Artwork, EmptyState, PageIntro } from "./presentation";
+import { Icon, type IconName } from "./icons";
+import { api } from "./api";
+import { ActionForm, Field, Member, Result, useData, useToken } from "./ui";
+
+export type EventRow = {
+  id: string;
+  title: string;
+  category: string;
+  location: string;
+  description: string;
+  start_date: string;
+  time: string;
+  cover_image: string | null;
+  organizer_name?: string;
+  booking_url?: string;
+  interactions?: { liked: boolean; commentCount: number; likeCount: number };
+  is_paid: boolean;
+  price_minor: string;
+  currency: string;
+  status: string;
+  end_date?: string | null;
+  end_time?: string | null;
+  city?: string | null;
+  organisation_id?: string | null;
+  organizer_avatar_url?: string | null;
+  views_count?: number;
+  saves_count?: number;
+};
+export type List<T> = {
+  items: T[];
+  page: number;
+  limit: number;
+  total: number;
+};
+type Comment = {
+  id: string;
+  body: string;
+  user: { displayName?: string; username?: string };
+};
+const categoryIcons: Record<string, IconName> = {
+  Music: "music",
+  Sports: "sport",
+  Business: "briefcase",
+  Food: "food",
+  Tech: "tech",
+  Art: "art",
+  Nightlife: "moon",
+  Community: "people",
+};
+const categories = [
+  "All",
+  "Music",
+  "Sports",
+  "Business",
+  "Food",
+  "Tech",
+  "Art",
+  "Nightlife",
+  "Community",
+];
+const detail = (id: string) => "/event/" + encodeURIComponent(id);
+function date(value: string) {
+  return new Date(value.slice(0, 10) + "T12:00:00");
+}
+function Card({
+  event,
+  full = false,
+  feed = false,
+  priority = false,
+  initiallySaved,
+}: {
+  event: EventRow;
+  full?: boolean;
+  feed?: boolean;
+  priority?: boolean;
+  initiallySaved?: boolean;
+}) {
+  const router = useRouter(),
+    token = useToken(),
+    base = "/events/" + event.id;
+  const [version, update] = useState(0),
+    [comments, show] = useState(full),
+    [message, notify] = useState(""),
+    [busy, setBusy] = useState(false);
+  const summary =
+    useData<NonNullable<EventRow["interactions"]>>(
+      full || version ? base + "/interactions" : null,
+      version,
+    )?.value ?? event.interactions;
+  const saved = useData<List<{ eventId: string }>>(
+    token && full ? "/me/saved-events?limit=100" : null,
+    version,
+  );
+  const [savedHere, setSaved] = useState<boolean>();
+  const isSaved =
+    savedHere ??
+    initiallySaved ??
+    saved?.value?.items.some((s) => s.eventId === event.id);
+  async function interact(action: "save" | "like") {
+    if (!token) {
+      router.push("/auth/login?next=" + encodeURIComponent(detail(event.id)));
+      return;
+    }
+    if (busy) return;
+    setBusy(true);
+    notify("");
+    try {
+      if (action === "save") {
+        const result = await api<{ saved: boolean }>(
+          base + "/save",
+          isSaved ? "DELETE" : "POST",
+        );
+        setSaved(result.saved);
+        notify(
+          result.saved ? "Saved to your events." : "Removed from saved events.",
+        );
+      } else {
+        const current =
+          summary ??
+          (await api<NonNullable<EventRow["interactions"]>>(
+            base + "/interactions",
+          ));
+        await api(base + "/like", current.liked ? "DELETE" : "POST");
+      }
+      update((v) => v + 1);
+    } catch (e) {
+      notify((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  const timing = getEventTiming({
+    date: event.start_date,
+    time: event.time,
+    endDate: event.end_date,
+    endTime: event.end_time,
+  });
+  const organiser = event.organizer_name || "Event organiser";
+  const identity = (
+    <>
+      <Artwork
+        className="avatar-art"
+        src={event.organizer_avatar_url}
+        initial={organiser[0]}
+      />
+      <span>
+        <strong>{organiser}</strong>
+        {event.location && <small>{event.location}</small>}
+      </span>
+    </>
+  );
+  return (
+    <article
+      className={
+        "web-post" + (full ? " detail-post" : feed ? " feed-post" : "")
+      }
+    >
+      {feed && (
+        <header className="feed-post-header">
+          {event.organisation_id ? (
+            <Link
+              className="feed-organiser"
+              href={"/organiser-profile/" + event.organisation_id}
+            >
+              {identity}
+            </Link>
+          ) : (
+            <div className="feed-organiser">{identity}</div>
+          )}
+          <Link
+            className="feed-details-link"
+            href={detail(event.id)}
+            aria-label={"View " + event.title}
+          >
+            <Icon name="arrow" size={20} />
+          </Link>
+        </header>
+      )}
+      <div className="event-visual">
+        <Link
+          href={
+            full && event.cover_image && /^https?:\/\//i.test(event.cover_image)
+              ? event.cover_image
+              : detail(event.id)
+          }
+          aria-label={full ? "View event poster" : event.title}
+        >
+          <Artwork
+            className="web-poster"
+            src={event.cover_image}
+            alt={event.title}
+            priority={full || priority}
+            icon={categoryIcons[event.category] || "calendar"}
+          />
+        </Link>
+        {!feed && event.start_date && (
+          <time className="poster-date" dateTime={event.start_date}>
+            <small>
+              {date(event.start_date).toLocaleDateString("en", {
+                month: "short",
+              })}
+            </small>
+            <strong>{date(event.start_date).getDate()}</strong>
+          </time>
+        )}
+      </div>
+      <section className="post-copy">
+        {!feed && (
+          <>
+            <div className="post-kicker">
+              <span>{event.category || "Event"}</span>
+              <span>
+                {timing.kind === "ended"
+                  ? "Ended"
+                  : event.is_paid
+                    ? "Paid entry"
+                    : "Free entry"}
+              </span>
+            </div>
+            {full ? (
+              <h1>{event.title}</h1>
+            ) : (
+              <h2>
+                <Link href={detail(event.id)}>{event.title}</Link>
+              </h2>
+            )}
+            <p className="event-meta">
+              <Icon name="pin" size={16} />
+              {event.location}
+            </p>
+            <div className="organiser-byline">
+              <Artwork
+                className="avatar-art"
+                src={event.organizer_avatar_url}
+                initial={(event.organizer_name || "E")[0]}
+              />
+              {event.organisation_id ? (
+                <Link href={"/organiser-profile/" + event.organisation_id}>
+                  {event.organizer_name || "Event organiser"}
+                </Link>
+              ) : (
+                event.organizer_name || "Event organiser"
+              )}
+            </div>
+          </>
+        )}
+        {full && (
+          <>
+            <div className="event-facts">
+              <h3>At a glance</h3>
+              <div className="fact-row">
+                <span className="tile-icon">
+                  <Icon name="calendar" />
+                </span>
+                <div>
+                  <small>Date & schedule</small>
+                  <strong>
+                    {date(event.start_date).toLocaleDateString(undefined, {
+                      weekday: "long",
+                      month: "long",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                  </strong>
+                  <p>
+                    {event.time} · {timing.label}
+                  </p>
+                </div>
+              </div>
+              <div className="fact-row">
+                <span className="tile-icon">
+                  <Icon name="pin" />
+                </span>
+                <div>
+                  <small>Venue & location</small>
+                  <strong>{event.location}</strong>
+                  {event.city && <p>{event.city}</p>}
+                </div>
+                <a
+                  href={
+                    "https://www.google.com/maps/search/?api=1&query=" +
+                    encodeURIComponent(
+                      [event.location, event.city].filter(Boolean).join(", "),
+                    )
+                  }
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Map <Icon name="arrow" size={13} />
+                </a>
+              </div>
+              <div className="fact-row">
+                <span className="tile-icon">
+                  <Icon name="ticket" />
+                </span>
+                <div>
+                  <small>Admission & tickets</small>
+                  <strong>
+                    {event.is_paid
+                      ? event.price_minor
+                        ? event.currency +
+                          " " +
+                          Number(event.price_minor).toLocaleString()
+                        : "Paid entry"
+                      : "Free entry"}
+                  </strong>
+                  {timing.kind === "ended" && <p>This event has ended.</p>}
+                  <Link href={"/booking/" + event.id}>Admission details →</Link>
+                </div>
+              </div>
+            </div>
+            {event.description && (
+              <div className="event-description">
+                <h3>About this event</h3>
+                <p>{event.description}</p>
+              </div>
+            )}
+          </>
+        )}
+        <div className="web-actions web-post-actions">
+          <button
+            aria-label={summary?.liked ? "Unlike event" : "Like event"}
+            aria-pressed={!!summary?.liked}
+            disabled={busy}
+            onClick={() => interact("like")}
+          >
+            <Icon name="heart" />{" "}
+            {!feed && <span>{summary?.likeCount || "Like"}</span>}
+          </button>
+          <button
+            aria-label="Comment on event"
+            aria-expanded={comments}
+            onClick={() => show(!comments)}
+          >
+            <Icon name="chat" />
+            {!feed && <span> {summary?.commentCount || "Comment"}</span>}
+          </button>
+          <button
+            className="post-save"
+            aria-label={isSaved ? "Unsave event" : "Save event"}
+            aria-pressed={!!isSaved}
+            disabled={busy}
+            onClick={() => interact("save")}
+          >
+            <Icon name="bookmark" />{" "}
+            {!feed && <span>{isSaved ? "Saved" : "Save"}</span>}
+          </button>
+          <button
+            aria-label="Share event"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(
+                  location.origin + detail(event.id),
+                );
+                notify("Event link copied.");
+              } catch {
+                notify(location.origin + detail(event.id));
+              }
+            }}
+          >
+            <Icon name="share" /> {!feed && <span>Share</span>}
+          </button>
+        </div>
+        {feed && (
+          <div className="feed-caption">
+            {!!summary?.likeCount && (
+              <p className="feed-likes">
+                {summary.likeCount.toLocaleString()}{" "}
+                {summary.likeCount === 1 ? "like" : "likes"}
+              </p>
+            )}
+            <h2>
+              <Link href={detail(event.id)}>{event.title}</Link>
+            </h2>
+            {event.description && (
+              <p className="feed-description">{event.description}</p>
+            )}
+            <div className="feed-event-info">
+              {event.start_date && (
+                <span>
+                  <Icon name="calendar" size={14} />
+                  <time dateTime={event.start_date}>
+                    {date(event.start_date).toLocaleDateString("en", {
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </time>
+                  {event.time && <> · {event.time.slice(0, 5)}</>}
+                </span>
+              )}
+              <span>{event.category || "Event"}</span>
+              <span className="feed-admission">
+                {timing.kind === "ended"
+                  ? "Ended"
+                  : event.is_paid
+                    ? "Paid entry"
+                    : "Free entry"}
+              </span>
+            </div>
+            <button
+              className="feed-comment-link"
+              aria-expanded={comments}
+              onClick={() => show(!comments)}
+            >
+              {comments
+                ? "Hide comments"
+                : summary?.commentCount
+                  ? summary.commentCount === 1
+                    ? "View 1 comment"
+                    : `View all ${summary.commentCount} comments`
+                  : "Add a comment…"}
+            </button>
+          </div>
+        )}
+        {full &&
+          event.booking_url &&
+          /^https?:\/\//i.test(event.booking_url) && (
+            <a
+              className="web-cta"
+              href={event.booking_url}
+              rel="noreferrer"
+              target="_blank"
+            >
+              Book tickets
+            </a>
+          )}
+        {message && <p role="status">{message}</p>}
+        {comments && (
+          <div className="post-comments">
+            <Result<List<Comment>> path={base + "/comments"} version={version}>
+              {(r) =>
+                r.items.length ? (
+                  r.items.map((c) => (
+                    <p key={c.id}>
+                      <strong>{c.user.username || c.user.displayName}</strong>{" "}
+                      {c.body}
+                    </p>
+                  ))
+                ) : (
+                  <p>No comments yet.</p>
+                )
+              }
+            </Result>
+            {token ? (
+              <ActionForm
+                label="Post comment"
+                reset
+                submit={async (f) => {
+                  await api(base + "/comments", "POST", {
+                    body: f.get("body"),
+                  });
+                  update((v) => v + 1);
+                }}
+              >
+                <Field name="body" label="Your comment" />
+              </ActionForm>
+            ) : (
+              <Link
+                href={
+                  "/auth/login?next=" + encodeURIComponent(detail(event.id))
+                }
+              >
+                Log in to comment
+              </Link>
+            )}
+          </div>
+        )}
+        {full && (
+          <details>
+            <summary>Reviews and reporting</summary>
+            <Result<List<{ id: string; rating: number; comment?: string }>>
+              path={base + "/reviews"}
+              version={version}
+            >
+              {(r) =>
+                r.items.map((x) => (
+                  <p key={x.id}>
+                    {x.rating}/5 · {x.comment}
+                  </p>
+                ))
+              }
+            </Result>
+            {token && (
+              <>
+                <ActionForm
+                  label="Submit review"
+                  success="Review saved."
+                  submit={async (f) => {
+                    await api(base + "/reviews", "POST", {
+                      rating: Number(f.get("rating")),
+                      comment: f.get("review"),
+                    });
+                    update((v) => v + 1);
+                  }}
+                >
+                  <label>
+                    Rating
+                    <select name="rating">
+                      {[5, 4, 3, 2, 1].map((n) => (
+                        <option key={n}>{n}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <Field name="review" label="Review" required={false} />
+                </ActionForm>
+                <ActionForm
+                  label="Report event"
+                  success="Report sent."
+                  submit={(f) =>
+                    api(base + "/reports", "POST", { reason: f.get("reason") })
+                  }
+                >
+                  <Field name="reason" label="Reason for reporting" />
+                </ActionForm>
+              </>
+            )}
+          </details>
+        )}
+      </section>
+    </article>
+  );
+}
+export function EventDetail({ id }: { id: string }) {
+  return (
+    <div className="event-detail">
+      <Link className="back-link" href="/">
+        <Icon name="back" size={16} /> Event feed
+      </Link>
+      <Result<EventRow> path={"/events/" + encodeURIComponent(id)}>
+        {(event) => <Card full event={event} />}
+      </Result>
+    </div>
+  );
+}
+export function Feed({
+  category = "All",
+  query = "",
+  page = 1,
+  search = false,
+}: {
+  category?: string;
+  query?: string;
+  page?: number;
+  search?: boolean;
+}) {
+  const token = useToken();
+  const saved = useData<List<{ eventId: string }>>(
+    token ? "/me/saved-events?limit=100" : null,
+  );
+  const savedIds = new Set(saved?.value?.items.map((item) => item.eventId));
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: "12",
+    activeSince: "1970-01-01",
+  });
+  if (category === "Community")
+    params.set(
+      "excludeCategories",
+      categories.filter((c) => c !== "All" && c !== "Community").join(","),
+    );
+  else if (category !== "All") params.set("category", category);
+  if (query) params.set("search", query);
+  const href = (cat: string, p: number) =>
+    (search ? "/search" : "/") +
+    "?" +
+    new URLSearchParams({ category: cat, q: query, page: String(p) });
+  const searchForm = (
+    <form action="/search" className="discover-search" role="search">
+      <Icon name="search" size={19} />
+      <input
+        key={query}
+        aria-label="Search events, artists, and venues"
+        placeholder="Search events, artists, and venues"
+        name="q"
+        type="search"
+        defaultValue={query}
+      />
+      {category !== "All" && (
+        <input type="hidden" name="category" value={category} />
+      )}
+      <button aria-label="Search">
+        <Icon name="arrow" size={18} />
+      </button>
+    </form>
+  );
+  const filters = (
+    <nav className="web-filters" aria-label="Event categories">
+      {categories.map((c) => (
+        <Link
+          key={c}
+          aria-current={category === c ? "true" : undefined}
+          href={href(c, 1)}
+        >
+          {categoryIcons[c] && <Icon name={categoryIcons[c]} size={15} />} {c}
+        </Link>
+      ))}
+    </nav>
+  );
+  return (
+    <div className={search ? "search-feed" : "home-feed"}>
+      {search && (
+        <>
+          <PageIntro title="Search events">{searchForm}</PageIntro>
+          {filters}
+        </>
+      )}
+      <div className="web-columns">
+        <div className="feed-primary">
+          {search ? (
+            <h2 className="section-heading">
+              {query ? "Results for “" + query + "”" : "All events"}
+            </h2>
+          ) : (
+            <>
+              <h1 className="sr-only">Event feed</h1>
+              <Stories />
+              <div className="feed-discovery">
+                {searchForm}
+                {filters}
+              </div>
+            </>
+          )}
+          <Result<List<EventRow>> path={"/events?" + params}>
+            {(r) => (
+              <>
+                <div className={"event-grid" + (search ? "" : " feed-stream")}>
+                  {r.items.map((e, index) => (
+                    <Card
+                      key={e.id + (token ? ":member" : ":guest")}
+                      event={e}
+                      feed={!search}
+                      priority={index === 0}
+                      initiallySaved={savedIds.has(e.id)}
+                    />
+                  ))}
+                </div>
+                {!r.items.length && (
+                  <EmptyState icon="search" title="No matching events">
+                    <Link href={search ? "/search" : "/"}>Clear filters</Link>
+                  </EmptyState>
+                )}
+                <nav
+                  className="web-actions feed-pagination"
+                  aria-label="Feed pages"
+                >
+                  {page > 1 && (
+                    <Link
+                      className="web-button"
+                      href={href(category, page - 1)}
+                    >
+                      Previous events
+                    </Link>
+                  )}
+                  {page * r.limit < r.total && (
+                    <Link
+                      className="web-button"
+                      href={href(category, page + 1)}
+                    >
+                      More events →
+                    </Link>
+                  )}
+                </nav>
+              </>
+            )}
+          </Result>
+        </div>
+        <aside className="web-rail">
+          <section className="web-panel">
+            <div className="rail-heading">
+              <h2>Upcoming events</h2>
+              <Link href="/search">Explore</Link>
+            </div>
+            <Result<List<EventRow>>
+              path={
+                "/events?limit=5&activeSince=" +
+                new Date().toLocaleDateString("en-CA")
+              }
+            >
+              {(r) => {
+                const now = new Date();
+                now.setHours(0, 0, 0, 0);
+                const upcoming = r.items
+                  .filter((e) => date(e.start_date) >= now)
+                  .sort((a, b) => a.start_date.localeCompare(b.start_date));
+                return upcoming.length ? (
+                  upcoming.map((e) => (
+                    <Link className="web-row" key={e.id} href={detail(e.id)}>
+                      <span className="web-datebox">
+                        <small>
+                          {date(e.start_date).toLocaleString("en", {
+                            month: "short",
+                          })}
+                        </small>
+                        {date(e.start_date).getDate()}
+                      </span>
+                      <span>
+                        <strong>{e.title}</strong>
+                        <small>{e.location}</small>
+                      </span>
+                    </Link>
+                  ))
+                ) : (
+                  <p className="web-muted">No upcoming events listed.</p>
+                );
+              }}
+            </Result>
+          </section>
+          <FeaturedOrganisers />
+          <div className="rail-footer">
+            <Link href="/terms">Terms</Link> ·{" "}
+            <Link href="/privacy-policy">Privacy</Link>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+export function Saved() {
+  return (
+    <>
+      <PageIntro title="Saved events" />
+      <Member>
+        <Result<
+          List<{
+            eventId: string;
+            title: string;
+            location: string;
+            coverImage?: string;
+            startDate?: string;
+            category?: string;
+          }>
+        > path="/me/saved-events">
+          {(r) =>
+            r.items.length ? (
+              <div className="saved-grid">
+                {r.items.map((e) => (
+                  <Link
+                    className="saved-card"
+                    key={e.eventId}
+                    href={detail(e.eventId)}
+                  >
+                    <Artwork
+                      className="saved-art"
+                      src={e.coverImage}
+                      icon="bookmark"
+                    />
+                    <span className="saved-copy">
+                      <small>
+                        {[
+                          e.category,
+                          e.startDate &&
+                            date(e.startDate).toLocaleDateString(undefined, {
+                              day: "numeric",
+                              month: "short",
+                            }),
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </small>
+                      <strong>{e.title}</strong>
+                      <span className="event-meta">
+                        <Icon name="pin" size={15} />
+                        {e.location}
+                      </span>
+                    </span>
+                    <Icon name="arrow" size={18} />
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <EmptyState icon="bookmark" title="No saved events yet">
+                <Link href="/">Discover events</Link>
+              </EmptyState>
+            )
+          }
+        </Result>
+      </Member>
+    </>
+  );
+}

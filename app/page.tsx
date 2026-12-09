@@ -1,11 +1,16 @@
-import InstagramFeed from "./components/instagram-feed";
-import Navbar from "./components/navbar";
-
-export default function Home() {
+import { Feed } from "@/app/web/events";
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; category?: string; page?: string }>;
+}) {
+  const p = await searchParams;
   return (
-    <main className="min-h-screen bg-[#070814]">
-      <Navbar />
-      <InstagramFeed />
-    </main>
+    <Feed
+      query={p.q}
+      category={p.category}
+      page={Math.max(1, parseInt(p.page || "1", 10) || 1)}
+      search={false}
+    />
   );
 }

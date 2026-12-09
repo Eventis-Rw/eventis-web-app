@@ -1,20 +1,29 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
+import "./web/web.css";
+import { WebShell } from "./web/shell";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const inter = localFont({
+  src: [
+    { path: "./fonts/inter-400.ttf", weight: "400" },
+    { path: "./fonts/inter-500.ttf", weight: "500" },
+    { path: "./fonts/inter-600.ttf", weight: "600" },
+    { path: "./fonts/inter-700.ttf", weight: "700" },
+  ],
+  variable: "--font-eventis",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "./fonts/geist-mono-latin.woff2",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "eventis | meet a home events",
-  description: "Discover events and memorable experiences across Rwanda with EVENTIS.",
+  title: "Eventis · Events and community",
+  description:
+    "Discover events and memorable experiences across Rwanda with EVENTIS.",
   icons: { icon: "/eventis-logo.svg" },
 };
 
@@ -22,9 +31,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <WebShell>{children}</WebShell>
+      </body>
     </html>
   );
 }

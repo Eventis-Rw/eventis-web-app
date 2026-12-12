@@ -1,8 +1,10 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { api, storeTokens, upload, profileUpdated } from "./api";
-import { ActionForm, Field, Links, Member, Result } from "./ui";
+import { ActionForm, Field, Links, Member, Result, useData } from "./ui";
 import { ActionTile, Artwork, PageIntro } from "./presentation";
+import { Icon } from "./icons";
 import { Notifications } from "./love";
 import type { List } from "./events";
 type Me = {
@@ -77,6 +79,8 @@ function Verify({ deletion = false }: { deletion?: boolean }) {
 }
 function Settings({ section }: { section: string }) {
   const [v, update] = useState(0);
+  const orgs = useData<{ items: { id: string }[] }>("/me/organisations")?.value;
+  const hasStudio = Boolean(orgs?.items?.length);
   if (section === "notifications") return <Notifications />;
   if (section === "verify-phone" || section === "delete-account")
     return <Verify deletion={section === "delete-account"} />;
@@ -87,6 +91,23 @@ function Settings({ section }: { section: string }) {
   )
     return (
       <>
+        <Link
+          href={hasStudio ? "/organiser" : "/organiser/application"}
+          className="profile-organiser-row"
+        >
+          <Icon name="briefcase" size={19} />
+          <div>
+            <strong>
+              {hasStudio ? "Open Organiser Studio" : "Become an organiser"}
+            </strong>
+            <small>
+              {hasStudio
+                ? "Manage events, stories, analytics, and payouts"
+                : "Host events, sell tickets, and build your community"}
+            </small>
+          </div>
+          <Icon name="arrow" size={16} />
+        </Link>
         <Result<{
           preferredLocation: string;
           language: string;
@@ -224,17 +245,40 @@ function Settings({ section }: { section: string }) {
         <section className="profile-editor">
           <div className="profile-banner" />
           <div className="profile-id">
-            <Artwork
-              className="account-avatar"
-              src={p.avatarUrl}
-              initial={p.displayName?.[0]}
-              icon="user"
-            />
+            <div className="profile-hero-ring">
+              <div className="profile-hero-ring-inner">
+                <Artwork
+                  className="account-avatar"
+                  src={p.avatarUrl}
+                  initial={p.displayName?.[0]}
+                  icon="user"
+                />
+              </div>
+            </div>
             <div>
               <h2>{p.displayName || "My account"}</h2>
               <p>{p.email || p.phone}</p>
             </div>
           </div>
+
+          <Link
+            href={hasStudio ? "/organiser" : "/organiser/application"}
+            className="profile-organiser-row"
+          >
+            <Icon name="briefcase" size={19} />
+            <div>
+              <strong>
+                {hasStudio ? "Open Organiser Studio" : "Become an organiser"}
+              </strong>
+              <small>
+                {hasStudio
+                  ? "Manage events, stories, analytics, and payouts"
+                  : "Host events, sell tickets, and build your community"}
+              </small>
+            </div>
+            <Icon name="arrow" size={16} />
+          </Link>
+
           <h3>Personal details</h3>
           <ActionForm
             label="Save profile"

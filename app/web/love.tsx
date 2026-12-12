@@ -1,33 +1,24 @@
 "use client";
 import Link from "next/link";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
-import { api, upload } from "./api";
+import { api } from "./api";
 import { ActionForm, Field, Links, Member, Result, useData } from "./ui";
 import { Artwork, EmptyState, PageIntro } from "./presentation";
-import { Icon } from "./icons";
+import { EventisDualHeartIcon, Icon } from "./icons";
 import { Payments } from "./organiser";
 import { LoveChat } from "./love-chat";
-import { ChatPopover } from "./chat-controls";
+import { ChatDialog, ChatPopover } from "./chat-controls";
+import {
+  FindLoveOnboarding,
+  FindLoveSplash,
+  LoveAgeVerification,
+} from "./love-onboarding";
+import { FindLoveCreateProfile, type LoveProfileData } from "./love-create";
+import { LoveSwipeDeck } from "./love-deck";
 import type { List } from "./events";
 
-type Profile = {
-  id: string;
-  username: string;
-  age: number;
-  bio?: string;
-  country: string;
-  city?: string;
-  dateOfBirth: string;
-  photos: { url: string; key: string; role?: string; position?: number }[];
-  interests?: string[];
-  neighborhood?: string;
-  occupation?: string;
-  relationshipGoal?: string;
-  lastActiveAt?: string;
-  gender: string;
-  interestedIn: string;
-};
+type Profile = LoveProfileData;
 type Connection = {
   id: string;
   otherProfile: Profile;
@@ -43,10 +34,10 @@ export type Notice = {
   createdAt: string;
 };
 const nav: [string, string][] = [
-  ["Discover", "/love"],
+  ["Connect", "/love"],
   ["Connections", "/love/connections"],
   ["Messages", "/love/messages"],
-  ["My profile", "/love/me"],
+  ["Me", "/love/me"],
   ["Membership", "/love/membership"],
   ["Payments", "/love/payments"],
   ["Notifications", "/love/notifications"],
@@ -73,7 +64,10 @@ function LockedArea({ id, children }: { id: string; children: ReactNode }) {
     window.addEventListener("eventis-love-lock", lock);
     return () => window.removeEventListener("eventis-love-lock", lock);
   }, []);
-  const raw = localStorage.getItem("@findlove_passcode_v1:" + id);
+  const raw =
+    typeof window !== "undefined"
+      ? localStorage.getItem("@findlove_passcode_v1:" + id)
+      : null;
   if (raw && !unlocked)
     return (
       <section className="web-panel passcode-panel">
@@ -118,64 +112,72 @@ function Pin() {
 export function LoveLayout({ children }: { children: ReactNode }) {
   const path = usePathname();
   const isChat = path === "/love/messages" || path.startsWith("/love/chat/");
+  const isOnboarding = path === "/love/onboarding";
   return (
     <div
       className={
         "love-space" +
         (isChat ? " love-chat-space" : "") +
-        (path.startsWith("/love/chat/") ? " has-love-thread" : "")
+        (path.startsWith("/love/chat/") ? " has-love-thread" : "") +
+        (isOnboarding ? " is-onboarding-view" : "")
       }
     >
-      <div className="love-title-row">
-        <Icon name="heart" size={29} />
-        <PageIntro title="FindLove" />
-        <Link
-          className="web-icon-link"
-          href="/love/notifications"
-          aria-label="FindLove notifications"
-        >
-          <Icon name="bell" />
-        </Link>
-        {isChat && (
-          <ChatPopover label="FindLove options">
-            {(close) => (
-              <>
-                {nav.slice(5).map(([label, href]) => (
-                  <Link key={href} href={href} onClick={close}>
-                    {label}
-                  </Link>
-                ))}
-              </>
-            )}
-          </ChatPopover>
-        )}
-      </div>
+      {!isOnboarding && (
+        <div className="love-title-row">
+          <EventisDualHeartIcon size={30} />
+          <PageIntro title="FindLove" />
+          <Link
+            className="web-icon-link"
+            href="/love/notifications"
+            aria-label="FindLove notifications"
+          >
+            <Icon name="bell" />
+          </Link>
+          {isChat && (
+            <ChatPopover label="FindLove options">
+              {(close) => (
+                <>
+                  {nav.slice(5).map(([label, href]) => (
+                    <Link key={href} href={href} onClick={close}>
+                      {label}
+                    </Link>
+                  ))}
+                </>
+              )}
+            </ChatPopover>
+          )}
+        </div>
+      )}
       <Member>
         <Result<{ id: string }> path="/auth/me">
           {(u) => (
             <LockedArea key={u.id} id={u.id}>
-              <Links
-                active={
-                  isChat
-                    ? "/love/messages"
-                    : path === "/love/edit"
-                      ? "/love/me"
-                      : undefined
-                }
-                items={nav.slice(0, 5)}
-              />
-              {!isChat && (
-                <div className="love-secondary-links">
-                  {nav.slice(5).map(([label, href]) => (
-                    <Link
-                      key={href}
-                      aria-current={path === href ? "page" : undefined}
-                      href={href}
-                    >
-                      {label}
-                    </Link>
-                  ))}
-                </div>
+              {!isOnboarding && (
+                <>
+                  <Links
+                    active={
+                      isChat
+                        ? "/love/messages"
+                        : path === "/love/edit"
+                          ? "/love/me"
+                          : undefined
+                    }
+                    items={nav.slice(0, 5)}
+                  />
+                  {!isChat && (
+                    <div className="love-secondary-links">
+                      {nav.slice(5).map(([label, href]) => (
+                        <Link
+                          key={href}
+                          aria-current={path === href ? "page" : undefined}
+                          href={href}
+                        >
+                          {label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </>
               )}
               <div className="love-content">{children}</div>
             </LockedArea>
@@ -227,168 +229,23 @@ export function Notifications({ love = false }: { love?: boolean }) {
     </>
   );
 }
-function Editor({ profile }: { profile?: Profile }) {
-  const router = useRouter();
-  return (
-    <ActionForm
-      label="Save profile"
-      submit={async (f) => {
-        const body: Record<string, unknown> = Object.fromEntries(f);
-        delete body.photos;
-        body.interests = String(f.get("interests") || "")
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
-        body.relationshipGoal = f.get("relationshipGoal") || null;
-        if (profile) delete body.username;
-        const files = (f.getAll("photos") as File[]).filter((x) => x.size);
-        if (files.length) {
-          if (files.length < 2 || files.length > 4)
-            throw new Error("Choose between two and four photos.");
-          body.photoKeys = await Promise.all(
-            files.map(async (file) => (await upload(file, "LOVE_PHOTO")).key),
-          );
-        }
-        await api("/findlove/profile", profile ? "PATCH" : "POST", body);
-        router.push("/love/me");
-      }}
-    >
-      {!profile && <Field label="Username" name="username" />}
-      <Field
-        label="Date of birth"
-        name="dateOfBirth"
-        type="date"
-        defaultValue={profile?.dateOfBirth}
-      />
-      <label>
-        Gender
-        <select name="gender" defaultValue={profile?.gender}>
-          <option value="MAN">Man</option>
-          <option value="WOMAN">Woman</option>
-          <option value="PREFER_NOT_TO_SAY">Prefer not to say</option>
-        </select>
-      </label>
-      <label>
-        Interested in
-        <select name="interestedIn" defaultValue={profile?.interestedIn}>
-          <option value="EVERYONE">Everyone</option>
-          <option value="WOMEN">Women</option>
-          <option value="MEN">Men</option>
-        </select>
-      </label>
-      <Field label="Country" name="country" defaultValue={profile?.country} />
-      <Field
-        label="City"
-        name="city"
-        required={false}
-        defaultValue={profile?.city}
-      />
-      <Field
-        label="Occupation"
-        name="occupation"
-        required={false}
-        defaultValue={profile?.occupation}
-      />
-      <label>
-        Relationship goal
-        <select
-          name="relationshipGoal"
-          defaultValue={profile?.relationshipGoal || ""}
-        >
-          <option value="">Choose a goal</option>
-          {Object.entries({
-            FRIENDSHIP: "Friendship",
-            LONG_TERM: "Long-term relationship",
-            SHORT_TERM: "Short-term relationship",
-            MARRIAGE: "Marriage",
-            CASUAL: "Casual",
-            NOT_SURE: "Not sure yet",
-          }).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <Field
-        label="Interests (separated by commas)"
-        name="interests"
-        required={false}
-        defaultValue={profile?.interests?.join(", ")}
-      />
-      <Field
-        type="textarea"
-        label="Bio"
-        name="bio"
-        required={false}
-        defaultValue={profile?.bio}
-      />
-      <Field
-        label="Profile photos (2–4)"
-        type="file"
-        accept="image/*"
-        name="photos"
-        multiple
-        required={!profile}
-      />
-    </ActionForm>
-  );
-}
-function ProfileCard({ p, own = false }: { p: Profile; own?: boolean }) {
-  const [index, select] = useState(0);
-  const [failed, setFailed] = useState<string[]>([]);
+
+function ProfileCard({ p }: { p: Profile }) {
   const photos = (p.photos || []).filter(
-    (photo) =>
-      photo.url &&
-      /^(https?:\/\/|\/[^/])/i.test(photo.url) &&
-      !failed.includes(photo.url),
+    (photo) => photo.url && /^(https?:\/\/|\/[^/])/i.test(photo.url),
   );
   const primary =
     photos.find((photo) => photo.role === "PROFILE" || photo.position === 0) ||
     photos[0];
-  const covers = photos.filter((photo) => photo !== primary);
-  const gallery = covers.length ? covers : photos;
-  const selected = index % (gallery.length || 1);
-  const photo = gallery[selected];
+  const cover = photos.find((photo) => photo !== primary) || primary;
   return (
     <article className="love-profile">
       <div className="love-portrait">
-        {photo ? (
-          <img
-            src={photo.url}
-            alt={p.username + ", photo " + (selected + 1)}
-            loading="lazy"
-            onError={() => setFailed((prev) => [...prev, photo.url])}
-          />
+        {cover ? (
+          <img src={cover.url} alt={p.username} loading="lazy" />
         ) : (
-          <div
-            className="portrait-fallback"
-            aria-label="Profile photo unavailable"
-          >
-            <span>
-              {p.username?.[0]?.toUpperCase() || <Icon name="user" />}
-            </span>
-          </div>
-        )}
-        {gallery.length > 1 && (
-          <div className="gallery-controls">
-            <button
-              aria-label="Previous photo"
-              onClick={() =>
-                select((selected + gallery.length - 1) % gallery.length)
-              }
-            >
-              <Icon name="back" size={15} />
-            </button>
-            <span>
-              {selected + 1} / {gallery.length}
-            </span>
-            <button
-              aria-label="Next photo"
-              onClick={() => select(selected + 1)}
-            >
-              <Icon name="arrow" size={15} />
-            </button>
+          <div className="portrait-fallback">
+            <span>{p.username?.[0]?.toUpperCase() || <Icon name="user" />}</span>
           </div>
         )}
       </div>
@@ -411,172 +268,185 @@ function ProfileCard({ p, own = false }: { p: Profile; own?: boolean }) {
         {p.bio && <p>{p.bio}</p>}
         {!!p.interests?.length && (
           <div className="interest-tags">
-            {p.interests.slice(0, 5).map((interest) => (
+            {p.interests.slice(0, 6).map((interest) => (
               <span key={interest}>{interest}</span>
             ))}
           </div>
         )}
       </div>
-      {!own && (
-        <div className="love-actions">
-          <ActionForm
-            icon="heart"
-            label="Like"
-            success="Like sent."
-            submit={() => api("/findlove/likes", "POST", { profileId: p.id })}
-          />
-          <ActionForm
-            icon="chat"
-            label="Connect"
-            success="Connection requested."
-            submit={() =>
-              api("/findlove/connections", "POST", { profileId: p.id })
-            }
-          />
-        </div>
-      )}
+      <div className="love-actions">
+        <ActionForm
+          icon="peoplePlus"
+          label="Connect"
+          success="Connection requested."
+          submit={() =>
+            api("/findlove/connections", "POST", { profileId: p.id })
+          }
+        />
+        <ActionForm
+          icon="heart"
+          label="Like"
+          success="Like sent."
+          submit={() => api("/findlove/likes", "POST", { profileId: p.id })}
+        />
+      </div>
     </article>
   );
 }
+
 function Discover() {
   const [page, setPage] = useState(1);
   const [filters, setFilters] = useState<Record<string, string>>({});
+  const [filterOpen, setFilterOpen] = useState(false);
+  const onboarding = useData<{ step: string }>("/findlove/onboarding");
   const params = new URLSearchParams({ page: String(page), ...filters });
+  const discoverResult = useData<List<Profile>>(
+    onboarding?.value?.step === "complete"
+      ? "/findlove/discover?" + params
+      : null,
+  );
+
+  if (!onboarding) return <FindLoveSplash />;
+  if (onboarding.error) {
+    return (
+      <p role="alert">{onboarding.error.message}</p>
+    );
+  }
+
+  const step = onboarding.value?.step;
+  if (step !== "complete") {
+    return <FindLoveOnboarding step={step} returning />;
+  }
+
+  const activeFilterCount = Object.keys(filters).length;
+
   return (
-    <Result<{ step: string }> path="/findlove/onboarding">
-      {({ step }) =>
-        step === "complete" ? (
-          <>
-            <details className="love-filters">
-              <summary>
-                <Icon name="settings" size={16} /> Filters
-                {Object.keys(filters).length
-                  ? " · " + Object.keys(filters).length
-                  : ""}
-              </summary>
-              <ActionForm
-                key={JSON.stringify(filters)}
-                label="Apply filters"
-                submit={async (f) => {
-                  if (
-                    f.get("minAge") &&
-                    f.get("maxAge") &&
-                    Number(f.get("minAge")) > Number(f.get("maxAge"))
-                  )
-                    throw new Error(
-                      "Minimum age must be less than maximum age.",
-                    );
-                  setFilters(
-                    Object.fromEntries(
-                      Array.from(f)
-                        .filter(([, value]) => String(value).trim())
-                        .map(([key, value]) => [key, String(value).trim()]),
-                    ),
-                  );
-                  setPage(1);
-                }}
-              >
-                <label>
-                  Gender
-                  <select name="gender" defaultValue={filters.gender || ""}>
-                    <option value="">Everyone</option>
-                    <option value="MAN">Men</option>
-                    <option value="WOMAN">Women</option>
-                    <option value="PREFER_NOT_TO_SAY">Prefer not to say</option>
-                  </select>
-                </label>
-                <label>
-                  Minimum age
-                  <input
-                    name="minAge"
-                    type="number"
-                    min="18"
-                    max="100"
-                    defaultValue={filters.minAge}
-                  />
-                </label>
-                <label>
-                  Maximum age
-                  <input
-                    name="maxAge"
-                    type="number"
-                    min="18"
-                    max="100"
-                    defaultValue={filters.maxAge}
-                  />
-                </label>
-                <Field
-                  label="Country code"
-                  name="country"
-                  required={false}
-                  defaultValue={filters.country}
-                />
-              </ActionForm>
-              {!!Object.keys(filters).length && (
-                <button
-                  onClick={() => {
-                    setFilters({});
-                    setPage(1);
-                  }}
-                >
-                  Clear filters
-                </button>
-              )}
-            </details>
-            <h2 className="section-heading">People around the world</h2>
-            <Result<List<Profile>> path={"/findlove/discover?" + params}>
-              {(r) => (
-                <>
-                  {r.items.length ? (
-                    <div className="love-grid">
-                      {r.items.map((p) => (
-                        <ProfileCard key={p.id} p={p} />
-                      ))}
-                    </div>
-                  ) : (
-                    <EmptyState icon="heart" title="No profiles available" />
-                  )}
-                  <div className="web-actions">
-                    {page > 1 && (
-                      <button onClick={() => setPage(page - 1)}>
-                        Previous
-                      </button>
-                    )}
-                    {page * r.limit < r.total && (
-                      <button onClick={() => setPage(page + 1)}>
-                        Next profiles
-                      </button>
-                    )}
-                  </div>
-                </>
-              )}
-            </Result>
-          </>
-        ) : (
-          <section className="web-panel">
-            <h2>Set up FindLove</h2>
-            <Link
-              className="web-cta"
-              href={
-                step === "verification"
-                  ? "/love/verify"
-                  : step === "profile"
-                    ? "/love/create"
-                    : "/love/membership"
-              }
-            >
-              {step === "verification"
-                ? "Verify your age"
-                : step === "profile"
-                  ? "Create your profile"
-                  : "Choose a membership"}
-            </Link>
-          </section>
-        )
-      }
-    </Result>
+    <div className="love-connect-view">
+      <div className="love-connect-toolbar">
+        <h2>Connect</h2>
+        <button
+          type="button"
+          className="love-filter-pill"
+          onClick={() => setFilterOpen(true)}
+        >
+          <Icon name="settings" size={15} />
+          <span>Filters{activeFilterCount ? ` · ${activeFilterCount}` : ""}</span>
+        </button>
+      </div>
+
+      {!discoverResult ? (
+        <FindLoveSplash />
+      ) : discoverResult.error ? (
+        <p role="alert">{discoverResult.error.message}</p>
+      ) : (
+        <LoveSwipeDeck
+          profiles={discoverResult.value?.items || []}
+          onExhausted={() => {
+            if (
+              discoverResult.value &&
+              page * discoverResult.value.limit < discoverResult.value.total
+            ) {
+              setPage((p) => p + 1);
+            }
+          }}
+        />
+      )}
+
+      <ChatDialog
+        title="Discovery filters"
+        open={filterOpen}
+        close={() => setFilterOpen(false)}
+      >
+        <ActionForm
+          key={JSON.stringify(filters)}
+          label="Apply filters"
+          submit={async (f) => {
+            if (
+              f.get("minAge") &&
+              f.get("maxAge") &&
+              Number(f.get("minAge")) > Number(f.get("maxAge"))
+            )
+              throw new Error("Minimum age must be less than maximum age.");
+            setFilters(
+              Object.fromEntries(
+                Array.from(f)
+                  .filter(([, value]) => String(value).trim())
+                  .map(([key, value]) => [key, String(value).trim()]),
+              ),
+            );
+            setPage(1);
+            setFilterOpen(false);
+          }}
+        >
+          <label>
+            Gender
+            <select name="gender" defaultValue={filters.gender || ""}>
+              <option value="">Everyone</option>
+              <option value="MAN">Men</option>
+              <option value="WOMAN">Women</option>
+              <option value="PREFER_NOT_TO_SAY">Prefer not to say</option>
+            </select>
+          </label>
+          <label>
+            Minimum age
+            <input
+              name="minAge"
+              type="number"
+              min="18"
+              max="100"
+              defaultValue={filters.minAge}
+            />
+          </label>
+          <label>
+            Maximum age
+            <input
+              name="maxAge"
+              type="number"
+              min="18"
+              max="100"
+              defaultValue={filters.maxAge}
+            />
+          </label>
+          <Field
+            label="Country code"
+            name="country"
+            required={false}
+            defaultValue={filters.country}
+          />
+        </ActionForm>
+        {activeFilterCount > 0 && (
+          <button
+            type="button"
+            className="web-button"
+            style={{ marginTop: 12 }}
+            onClick={() => {
+              setFilters({});
+              setPage(1);
+              setFilterOpen(false);
+            }}
+          >
+            Clear filters
+          </button>
+        )}
+      </ChatDialog>
+    </div>
   );
 }
+
+function profileCompleteness(p: Profile) {
+  const checks = [
+    Boolean(p.username),
+    Boolean(p.photos?.length >= 2),
+    Boolean(p.bio && p.bio.trim().length >= 10),
+    Boolean(p.interests && p.interests.length >= 5),
+    Boolean(p.relationshipGoal),
+    Boolean(p.city || p.country),
+    Boolean(p.occupation),
+  ];
+  return Math.round((checks.filter(Boolean).length / checks.length) * 100);
+}
+
+/** Open-canvas Midnight Obsidian (#07070B) + Vivid Rose (#FF1F6B) Me Tab */
 function LoveAccount({ profile }: { profile: Profile }) {
   const user = useData<{ id: string }>("/auth/me")?.value;
   const subscription = useData<{
@@ -588,63 +458,146 @@ function LoveAccount({ profile }: { profile: Profile }) {
     "/findlove/age-verification",
   );
   const locked =
-    !!user && !!localStorage.getItem("@findlove_passcode_v1:" + user.id);
+    typeof window !== "undefined" &&
+    !!user &&
+    !!localStorage.getItem("@findlove_passcode_v1:" + user.id);
+
+  const photos = (profile.photos || []).filter(
+    (photo) => photo.url && /^(https?:\/\/|\/[^/])/i.test(photo.url),
+  );
+  const primary =
+    photos.find((photo) => photo.role === "PROFILE" || photo.position === 0) ||
+    photos[0];
+  const cover = photos.find((photo) => photo !== primary) || primary;
+  const completeness = profileCompleteness(profile);
+
   return (
-    <div className="love-account">
-      <ProfileCard p={profile} own />
-      <div className="love-account-settings">
-        <section className="membership-summary">
-          <span className="tile-icon">
-            <Icon name="ticket" />
-          </span>
+    <div className="love-me-canvas">
+      {/* Full-bleed cover fading into #07070B obsidian */}
+      <div className="love-me-cover">
+        {cover ? (
+          <img src={cover.url} alt="" />
+        ) : (
+          <div className="love-me-cover-fallback" />
+        )}
+        <div className="love-me-cover-fade" />
+      </div>
+
+      <div className="love-me-inner">
+        <header className="love-me-hero">
+          <div className="love-me-avatar-wrap">
+            <Artwork
+              className="avatar-art love-me-avatar"
+              src={primary?.url}
+              initial={profile.username?.[0]}
+              icon="user"
+            />
+          </div>
+          <h1>
+            {profile.username}, {profile.age}
+          </h1>
+          {(profile.city || profile.country) && (
+            <p className="love-me-loc">
+              <Icon name="pin" size={14} />
+              <span>
+                {[profile.city, profile.country].filter(Boolean).join(", ")}
+              </span>
+            </p>
+          )}
+        </header>
+
+        {/* Profile completeness bar */}
+        <section className="love-me-completeness">
+          <div className="love-me-completeness-row">
+            <span>Profile completeness</span>
+            <strong>{completeness}%</strong>
+          </div>
+          <div className="love-progress-track">
+            <div
+              className="love-progress-fill"
+              style={{ width: `${completeness}%` }}
+            />
+          </div>
+        </section>
+
+        {/* Open About & Interests preview */}
+        {profile.bio && (
+          <section className="love-me-open-block">
+            <h3>About</h3>
+            <p>{profile.bio}</p>
+          </section>
+        )}
+
+        {!!profile.interests?.length && (
+          <section className="love-me-open-block">
+            <h3>Interests</h3>
+            <div className="love-deck-chips">
+              {profile.interests.map((interest) => (
+                <span key={interest}>{interest}</span>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Translucent membership strip — bare diamond icon, zero circular background */}
+        <section className="love-membership-strip">
+          <Icon name="diamond" size={22} />
           <div>
-            <h3>{subscription?.value?.account_type || "Membership"}</h3>
-            <p>
+            <strong>
+              {subscription?.value?.account_type
+                ? `${subscription.value.account_type} membership`
+                : "FindLove Membership"}
+            </strong>
+            <small>
               {subscription?.error
                 ? "Membership status unavailable"
                 : !subscription
                   ? "Loading membership…"
                   : subscription.value?.has_active_subscription
                     ? subscription.value.subscription?.expires_at
-                      ? "Until " +
+                      ? "Active until " +
                         new Date(
                           subscription.value.subscription.expires_at,
                         ).toLocaleDateString()
                       : "Active membership"
-                    : "No active membership"}
-            </p>
+                    : "Unlock unlimited connections"}
+            </small>
           </div>
-          <Link className="web-cta" href="/love/membership">
-            Plan
+          <Link className="love-strip-cta" href="/love/membership">
+            Manage
           </Link>
         </section>
-        <div className="settings-list">
-          {[
-            ["Edit profile", "/love/edit", "user", ""],
-            ["Passcode lock", "/love/passcode", "lock", locked ? "On" : "Off"],
+
+        {/* Open hairline settings rows — bare icons, no card box */}
+        <nav className="love-hairline-settings" aria-label="FindLove settings">
+          {(
             [
-              "Verification",
-              "/love/verify",
-              "lock",
-              verification?.value?.status?.replaceAll("_", " ").toLowerCase() ||
-                "",
-            ],
-            ["Payments", "/love/payments", "wallet", ""],
-            ["Privacy & terms", "/love/policies", "settings", ""],
-          ].map(([label, href, icon, status]) => (
-            <Link key={href} href={href}>
-              <Icon
-                name={icon as "user" | "lock" | "wallet" | "settings"}
-                size={18}
-              />
+              ["Edit profile", "/love/edit", "user", ""],
+              ["Passcode lock", "/love/passcode", "lock", locked ? "On" : "Off"],
+              [
+                "Verification",
+                "/love/verify",
+                "shield",
+                verification?.value?.status
+                  ?.replaceAll("_", " ")
+                  .toLowerCase() || "",
+              ],
+              ["Payments", "/love/payments", "wallet", ""],
+              ["Privacy & terms", "/love/policies", "settings", ""],
+            ] as const
+          ).map(([label, href, icon, status]) => (
+            <Link key={href} href={href} className="love-hairline-row">
+              <Icon name={icon} size={18} />
               <strong>{label}</strong>
-              <small>{status}</small>
-              <Icon name="arrow" size={16} />
+              {status && <small>{status}</small>}
+              <Icon name="arrow" size={15} />
             </Link>
           ))}
-        </div>
+        </nav>
+
         {locked && (
           <button
+            type="button"
             className="love-lock-button"
             onClick={() => window.dispatchEvent(new Event("eventis-love-lock"))}
           >
@@ -656,9 +609,15 @@ function LoveAccount({ profile }: { profile: Profile }) {
     </div>
   );
 }
+
 export function Love({ section = "", id }: { section?: string; id?: string }) {
   const [direction, choose] = useState("incoming"),
     [v, update] = useState(0);
+
+  if (section === "onboarding") {
+    return <FindLoveOnboarding returning />;
+  }
+
   if (["membership", "wallet", "payments"].includes(section))
     return (
       <>
@@ -671,9 +630,9 @@ export function Love({ section = "", id }: { section?: string; id?: string }) {
           version={v}
         >
           {(r) => (
-            <section className="web-panel">
+            <section className="love-open-section">
               <h2>My membership</h2>
-              <p>
+              <p className="web-muted">
                 {r.account_type} ·{" "}
                 {r.has_active_subscription ? "Active" : "No active plan"}{" "}
                 {r.subscription?.expires_at &&
@@ -764,77 +723,20 @@ export function Love({ section = "", id }: { section?: string; id?: string }) {
       />
     );
   if (section === "notifications") return <Notifications love />;
-  if (section === "verify")
-    return (
-      <section className="web-panel">
-        <h2>Age verification</h2>
-        <Result<{ status: string; rejectionReason?: string } | null>
-          path="/findlove/age-verification"
-          version={v}
-        >
-          {(r) => (
-            <p>
-              {r?.status} {r?.rejectionReason}
-            </p>
-          )}
-        </Result>
-        <ActionForm
-          label="Submit verification"
-          success="Verification submitted."
-          submit={async (f) => {
-            const front = await upload(f.get("front") as File, "AGE_ID");
-            const back = f.get("back") as File;
-            await api("/findlove/age-verification", "POST", {
-              documentType: f.get("documentType"),
-              frontKey: front.key,
-              backKey: back?.size ? (await upload(back, "AGE_ID")).key : null,
-              dateOfBirth: f.get("dob"),
-              adultConfirmed: f.get("adult") === "on",
-            });
-            update((v) => v + 1);
-          }}
-        >
-          <label>
-            Document type
-            <select name="documentType">
-              <option value="NATIONAL_ID">National ID</option>
-              <option value="PASSPORT">Passport</option>
-            </select>
-          </label>
-          <Field
-            label="Front of document"
-            type="file"
-            accept="image/*"
-            name="front"
-          />
-          <Field
-            label="Back of document"
-            type="file"
-            accept="image/*"
-            name="back"
-            required={false}
-          />
-          <Field name="dob" label="Date of birth" type="date" />
-          <label>
-            <input type="checkbox" name="adult" required /> I confirm I am 18 or
-            older.
-          </label>
-        </ActionForm>
-      </section>
-    );
-  if (section === "create") return <Editor />;
+  if (section === "verify") return <LoveAgeVerification />;
+  if (section === "create") return <FindLoveCreateProfile />;
   if (section === "me" || section === "edit")
     return (
       <Result<Profile | null> path="/findlove/profile">
         {(p) =>
           p ? (
             section === "edit" ? (
-              <Editor profile={p} />
+              <FindLoveCreateProfile profile={p} />
             ) : (
               <LoveAccount profile={p} />
             )
           ) : (
-            <Link href="/love/create">Create your profile</Link>
+            <FindLoveOnboarding step="profile" returning={false} />
           )
         }
       </Result>

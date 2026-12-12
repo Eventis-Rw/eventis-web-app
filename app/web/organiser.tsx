@@ -51,7 +51,9 @@ export function Payments({
 }) {
   const [version, update] = useState(0),
     [methodId, setMethod] = useState(""),
-    [account, setAccount] = useState("public");
+    [account, setAccount] = useState("public"),
+    [receiptPreview, setReceiptPreview] = useState<string | null>(null),
+    [receiptName, setReceiptName] = useState("");
   const root = platform === "organiser" ? "/organiser" : "/love";
   return (
     <>
@@ -98,10 +100,14 @@ export function Payments({
                       success="Receipt submitted for review."
                       reset
                       submit={async (f) => {
-                        const receipt = await upload(
-                          f.get("receipt") as File,
-                          "PAYMENT_RECEIPT",
-                        );
+                        const file = f.get("receipt") as File | null;
+                        if (!file || !file.size) {
+                          throw new Error("Please select your payment receipt image.");
+                        }
+                        if (file.size > 15 * 1024 * 1024) {
+                          throw new Error("Receipt image must be under 15 MB.");
+                        }
+                        const receipt = await upload(file, "PAYMENT_RECEIPT");
                         await api("/manual-payments", "POST", {
                           platform,
                           [platform === "organiser"
@@ -110,6 +116,9 @@ export function Payments({
                           payment_method_id: method.id,
                           receipt_upload_id: receipt.id,
                         });
+                        if (receiptPreview) URL.revokeObjectURL(receiptPreview);
+                        setReceiptPreview(null);
+                        setReceiptName("");
                         update((v) => v + 1);
                       }}
                     >
@@ -144,12 +153,32 @@ export function Payments({
                         {method.account_name && "(" + method.account_name + ")"}
                         . {method.instructions}
                       </p>
-                      <Field
-                        label="Payment receipt"
-                        name="receipt"
-                        type="file"
-                        accept="image/*"
-                      />
+                      <label className="receipt-picker-label">
+                        Payment receipt screenshot
+                        <input
+                          name="receipt"
+                          type="file"
+                          accept="image/*,image/jpeg,image/png,image/webp,image/heic"
+                          required
+                          onChange={(e) => {
+                            const file = e.currentTarget.files?.[0];
+                            if (receiptPreview) URL.revokeObjectURL(receiptPreview);
+                            if (file) {
+                              setReceiptPreview(URL.createObjectURL(file));
+                              setReceiptName(file.name);
+                            } else {
+                              setReceiptPreview(null);
+                              setReceiptName("");
+                            }
+                          }}
+                        />
+                        {receiptPreview && (
+                          <div className="receipt-preview-box">
+                            <img src={receiptPreview} alt="Receipt preview" />
+                            <span>{receiptName || "Selected receipt"}</span>
+                          </div>
+                        )}
+                      </label>
                     </ActionForm>
                   );
                 }}
@@ -254,6 +283,18 @@ function PublishEvent({ event }: { event?: EventRow }) {
         f.set("status", event?.status || "published");
         if (!f.get("capacity")) f.delete("capacity");
         f.set("time", String(f.get("time")).slice(0, 5));
+        const endTimeVal = String(f.get("end_time") || "").trim();
+        if (endTimeVal) {
+          f.set("end_time", endTimeVal.slice(0, 5));
+        } else {
+          f.delete("end_time");
+        }
+        const endDateVal = String(f.get("end_date") || "").trim();
+        if (endDateVal) {
+          f.set("end_date", endDateVal);
+        } else {
+          f.delete("end_date");
+        }
         f.set("timezone", "Africa/Kigali");
         f.set("currency", "RWF");
         f.set("is_paid", String(paid));
@@ -292,18 +333,34 @@ function PublishEvent({ event }: { event?: EventRow }) {
         </select>
       </label>
       <Field name="location" label="Venue" defaultValue={event?.location} />
-      <Field
-        name="start_date"
-        label="Event date"
-        type="date"
-        defaultValue={event?.start_date}
-      />
-      <Field
-        name="time"
-        label="Start time"
-        type="time"
-        defaultValue={event?.time}
-      />
+      <div className="schedule-grid">
+        <Field
+          name="start_date"
+          label="Event date"
+          type="date"
+          defaultValue={event?.start_date?.slice(0, 10)}
+        />
+        <Field
+          name="time"
+          label="Start time"
+          type="time"
+          defaultValue={event?.time?.slice(0, 5)}
+        />
+        <Field
+          name="end_date"
+          label="End date (optional)"
+          type="date"
+          required={false}
+          defaultValue={event?.end_date?.slice(0, 10) || ""}
+        />
+        <Field
+          name="end_time"
+          label="Expected end time (optional)"
+          type="time"
+          required={false}
+          defaultValue={event?.end_time?.slice(0, 5) || ""}
+        />
+      </div>
       <Field name="capacity" label="Capacity" type="number" required={false} />
       <label>
         Admission

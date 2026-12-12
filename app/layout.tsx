@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./web/web.css";
+import "./web/parity.css";
 import { WebShell } from "./web/shell";
 
 const inter = localFont({

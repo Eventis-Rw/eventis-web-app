@@ -2,11 +2,19 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getEventTiming } from "../lib/event-timing";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { FeaturedOrganisers } from "./community";
 import { Stories } from "./stories";
 import { Artwork, EmptyState, PageIntro } from "./presentation";
-import { Icon, type IconName } from "./icons";
+import {
+  EventisCommentIcon,
+  EventisImpressionsIcon,
+  EventisSaveIcon,
+  EventisShareIcon,
+  Icon,
+  type IconName,
+} from "./icons";
+import { ChatPopover } from "./chat-controls";
 import { api } from "./api";
 import { ActionForm, Field, Member, Result, useData, useToken } from "./ui";
 
@@ -29,6 +37,8 @@ export type EventRow = {
   end_date?: string | null;
   end_time?: string | null;
   city?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
   organisation_id?: string | null;
   organizer_avatar_url?: string | null;
   views_count?: number;
@@ -69,6 +79,82 @@ const categories = [
 const detail = (id: string) => "/event/" + encodeURIComponent(id);
 function date(value: string) {
   return new Date(value.slice(0, 10) + "T12:00:00");
+}
+export function formatCompactCount(value?: number | null) {
+  const n = Number(value || 0);
+  if (!Number.isFinite(n) || n <= 0) return "0";
+  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
+  if (n >= 1_000) return (n / 1_000).toFixed(1).replace(/\.0$/, "") + "K";
+  return String(n);
+}
+function capitalizeFirst(name?: string) {
+  const first = (name || "").trim().split(/\s+/)[0];
+  if (!first) return "Guest";
+  return first.charAt(0).toUpperCase() + first.slice(1);
+}
+function subscribeNoop() {
+  return () => {};
+}
+function getClientGreeting() {
+  const hour = new Date().getHours();
+  return hour < 12
+    ? "Good morning"
+    : hour < 18
+      ? "Good afternoon"
+      : "Good evening";
+}
+function HomeGreetingHeader() {
+  const token = useToken();
+  const greeting = useSyncExternalStore(
+    subscribeNoop,
+    getClientGreeting,
+    () => "Welcome back",
+  );
+  const me = useData<{
+    displayName?: string;
+    avatarUrl?: string;
+    roles?: string[];
+  }>(token ? "/auth/me" : null)?.value;
+  const orgs = useData<{ items: { id: string }[] }>(
+    token ? "/me/organisations" : null,
+  )?.value;
+  const app = useData<{ application: { status: string } | null }>(
+    token && !orgs?.items?.length ? "/me/organiser-application" : null,
+  )?.value;
+  if (!token) return null;
+  const hasStudio =
+    Boolean(orgs?.items?.length) ||
+    Boolean(
+      app?.application &&
+        app.application.status !== "REJECTED" &&
+        app.application.status !== "CANCELLED",
+    ) ||
+    Boolean(
+      me?.roles?.some((r) => /organis|organiz|host|admin/i.test(r)),
+    );
+  const firstName = capitalizeFirst(me?.displayName);
+  return (
+    <header className="home-greeting-bar">
+      <Link href="/profile" className="home-greeting-identity">
+        <Artwork
+          className="avatar-art home-greeting-avatar"
+          src={me?.avatarUrl}
+          initial={firstName[0]}
+          icon="user"
+        />
+        <span className="home-greeting-copy">
+          <small>{greeting}</small>
+          <strong>{firstName}</strong>
+        </span>
+      </Link>
+      {hasStudio && (
+        <Link href="/organiser" className="home-studio-pill">
+          <Icon name="briefcase" size={14} />
+          Studio
+        </Link>
+      )}
+    </header>
+  );
 }
 function Card({
   event,
@@ -211,6 +297,69 @@ function Card({
             <strong>{date(event.start_date).getDate()}</strong>
           </time>
         )}
+        {!full && (
+          <div className="event-card-overlay-actions">
+            <button
+              type="button"
+              className={
+                "overlay-glass-circle" + (isSaved ? " is-saved" : "")
+              }
+              aria-label={isSaved ? "Unsave event" : "Save event"}
+              aria-pressed={!!isSaved}
+              disabled={busy}
+              onClick={() => interact("save")}
+            >
+              <EventisSaveIcon size={18} saved={!!isSaved} />
+            </button>
+            <ChatPopover
+              label="More options"
+              icon="more"
+              className="overlay-glass-circle"
+            >
+              {(close) => (
+                <>
+                  <Link href={detail(event.id)} onClick={close}>
+                    <Icon name="arrow" size={16} /> View event details
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close();
+                      void interact("save");
+                    }}
+                  >
+                    <EventisSaveIcon size={16} saved={!!isSaved} />
+                    {isSaved ? "Remove from saved" : "Save event"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      close();
+                      try {
+                        await navigator.clipboard.writeText(
+                          location.origin + detail(event.id),
+                        );
+                        notify("Event link copied.");
+                      } catch {
+                        notify(location.origin + detail(event.id));
+                      }
+                    }}
+                  >
+                    <EventisShareIcon size={16} /> Copy event link
+                  </button>
+                  {event.organisation_id && (
+                    <Link
+                      href={"/organiser-profile/" + event.organisation_id}
+                      onClick={close}
+                    >
+                      <Icon name="user" size={16} /> View host profile
+                    </Link>
+                  )}
+                </>
+              )}
+            </ChatPopover>
+          </div>
+        )}
       </div>
       <section className="post-copy">
         {!feed && (
@@ -327,46 +476,57 @@ function Card({
         )}
         <div className="web-actions web-post-actions">
           <button
+            type="button"
             aria-label={summary?.liked ? "Unlike event" : "Like event"}
             aria-pressed={!!summary?.liked}
             disabled={busy}
             onClick={() => interact("like")}
           >
-            <Icon name="heart" />{" "}
-            {!feed && <span>{summary?.likeCount || "Like"}</span>}
+            <Icon name="heart" size={20} />
+            <span>{summary?.likeCount ? formatCompactCount(summary.likeCount) : "0"}</span>
           </button>
           <button
+            type="button"
             aria-label="Comment on event"
             aria-expanded={comments}
             onClick={() => show(!comments)}
           >
-            <Icon name="chat" />
-            {!feed && <span> {summary?.commentCount || "Comment"}</span>}
+            <EventisCommentIcon size={20} />
+            <span>
+              {summary?.commentCount
+                ? formatCompactCount(summary.commentCount)
+                : "0"}
+            </span>
           </button>
-          <button
-            className="post-save"
-            aria-label={isSaved ? "Unsave event" : "Save event"}
-            aria-pressed={!!isSaved}
-            disabled={busy}
-            onClick={() => interact("save")}
+          <span
+            className="event-impressions-metric"
+            aria-label={(event.views_count ?? 0) + " views"}
+            title="Views"
           >
-            <Icon name="bookmark" />{" "}
-            {!feed && <span>{isSaved ? "Saved" : "Save"}</span>}
-          </button>
+            <EventisImpressionsIcon size={19} />
+            <span>{formatCompactCount(event.views_count)}</span>
+          </span>
           <button
+            type="button"
+            className="post-share-action"
             aria-label="Share event"
             onClick={async () => {
+              const url = location.origin + detail(event.id);
+              if (navigator.share) {
+                try {
+                  await navigator.share({ title: event.title, url });
+                  return;
+                } catch {}
+              }
               try {
-                await navigator.clipboard.writeText(
-                  location.origin + detail(event.id),
-                );
+                await navigator.clipboard.writeText(url);
                 notify("Event link copied.");
               } catch {
-                notify(location.origin + detail(event.id));
+                notify(url);
               }
             }}
           >
-            <Icon name="share" /> {!feed && <span>Share</span>}
+            <EventisShareIcon size={20} />
           </button>
         </div>
         {feed && (
@@ -528,18 +688,7 @@ function Card({
     </article>
   );
 }
-export function EventDetail({ id }: { id: string }) {
-  return (
-    <div className="event-detail">
-      <Link className="back-link" href="/">
-        <Icon name="back" size={16} /> Event feed
-      </Link>
-      <Result<EventRow> path={"/events/" + encodeURIComponent(id)}>
-        {(event) => <Card full event={event} />}
-      </Result>
-    </div>
-  );
-}
+export { EventDetail } from "./event-detail";
 export function Feed({
   category = "All",
   query = "",
@@ -621,6 +770,7 @@ export function Feed({
           ) : (
             <>
               <h1 className="sr-only">Event feed</h1>
+              <HomeGreetingHeader />
               <Stories />
               <div className="feed-discovery">
                 {searchForm}
@@ -668,6 +818,25 @@ export function Feed({
                     </Link>
                   )}
                 </nav>
+                {!search && r.items.length > 0 && page * r.limit >= r.total && (
+                  <footer className="feed-end-footer">
+                    <div className="feed-end-hairline" aria-hidden="true">
+                      <span />
+                      <i />
+                      <span />
+                    </div>
+                    <button
+                      type="button"
+                      className="back-to-top-pill"
+                      onClick={() =>
+                        window.scrollTo({ top: 0, behavior: "smooth" })
+                      }
+                    >
+                      <Icon name="arrowUp" size={14} />
+                      Back to top
+                    </button>
+                  </footer>
+                )}
               </>
             )}
           </Result>

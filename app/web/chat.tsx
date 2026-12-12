@@ -4,6 +4,12 @@ import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useState } from "react";
 import { GroupCall } from "./group-call";
 import {
+  CHAT_THEMES,
+  setChatTheme,
+  useChatTheme,
+  type ChatThemeId,
+} from "./chat-themes";
+import {
   ChatTimeline,
   ChatComposer,
   ChatDialog,
@@ -890,8 +896,17 @@ function Thread({
                 key={p.userId}
                 href={"/chat/contact/" + p.userId + "?conversationId=" + id}
               >
-                <Icon name="user" size={18} />
-                {p.profile?.username || p.profile?.displayName || "Member"}
+                <Artwork
+                  className="avatar-art chat-participant-avatar"
+                  src={p.profile?.avatarUrl}
+                  initial={
+                    (p.profile?.username || p.profile?.displayName || "M")[0]
+                  }
+                  icon="user"
+                />
+                <span>
+                  {p.profile?.username || p.profile?.displayName || "Member"}
+                </span>
                 <Icon name="arrow" size={15} />
               </Link>
             ))}
@@ -902,10 +917,73 @@ function Thread({
   );
 }
 
+function ChatThemeModal({
+  open,
+  close,
+  active,
+}: {
+  open: boolean;
+  close: () => void;
+  active: ChatThemeId;
+}) {
+  const groups = ["Eye Comfort", "Signature"] as const;
+  return (
+    <ChatDialog title="Chat themes" open={open} close={close}>
+      <div className="chat-theme-groups">
+        {groups.map((group) => (
+          <section key={group} className="chat-theme-group">
+            <h3>{group}</h3>
+            <div className="chat-theme-grid">
+              {CHAT_THEMES.filter((t) => t.group === group).map((theme) => (
+                <button
+                  key={theme.id}
+                  type="button"
+                  className={
+                    "chat-theme-card" + (active === theme.id ? " is-active" : "")
+                  }
+                  aria-pressed={active === theme.id}
+                  onClick={() => setChatTheme(theme.id)}
+                >
+                  <div
+                    className="chat-theme-swatch"
+                    style={{ background: theme.canvas }}
+                    aria-hidden="true"
+                  >
+                    <span
+                      className="swatch-bubble-in"
+                      style={{ background: theme.incoming }}
+                    />
+                    <span
+                      className="swatch-bubble-out"
+                      style={{
+                        background: `linear-gradient(135deg, ${theme.outgoingStart}, ${theme.outgoingEnd})`,
+                      }}
+                    />
+                    <i
+                      className="swatch-accent-dot"
+                      style={{ background: theme.accent }}
+                    />
+                  </div>
+                  <div className="chat-theme-copy">
+                    <strong>{theme.name}</strong>
+                    <small>{theme.description}</small>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </ChatDialog>
+  );
+}
+
 function ChatWorkspace({ id }: { id?: string }) {
   const [v, update] = useState(0),
     [search, setSearch] = useState(""),
-    [selected, setSelected] = useState<string[]>([]);
+    [selected, setSelected] = useState<string[]>([]),
+    [themeOpen, setThemeOpen] = useState(false);
+  const chatTheme = useChatTheme();
   const token = useToken(),
     router = useRouter(),
     me = useData<Person>("/auth/me")?.value;
@@ -1033,11 +1111,20 @@ function ChatWorkspace({ id }: { id?: string }) {
       ) : id === "archived" ? (
         <ThreadList version={v} me={me?.id} archived />
       ) : (
-        <div className={"web-inbox" + (id ? " has-thread" : "")}>
+      <div className={"web-inbox" + (id ? " has-thread" : "")} data-chat-theme={chatTheme}>
           <aside>
             <header className="inbox-heading">
               <h1>Chats</h1>
               <div>
+                <button
+                  type="button"
+                  className="chat-icon-button"
+                  aria-label="Chat themes"
+                  title="Chat themes"
+                  onClick={() => setThemeOpen(true)}
+                >
+                  <Icon name="palette" size={20} />
+                </button>
                 <Link
                   className="chat-icon-button"
                   href="/chat/search"
@@ -1049,6 +1136,15 @@ function ChatWorkspace({ id }: { id?: string }) {
                 <ChatPopover label="Chat navigation">
                   {(close) => (
                     <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          close();
+                          setThemeOpen(true);
+                        }}
+                      >
+                        <Icon name="palette" size={18} /> Chat themes
+                      </button>
                       <Link onClick={close} href="/chat/groups">
                         <Icon name="people" size={18} /> Groups
                       </Link>
@@ -1077,6 +1173,11 @@ function ChatWorkspace({ id }: { id?: string }) {
               </EmptyState>
             )}
           </section>
+          <ChatThemeModal
+            open={themeOpen}
+            close={() => setThemeOpen(false)}
+            active={chatTheme}
+          />
         </div>
       )}
     </>

@@ -7,7 +7,7 @@ import {
   LEGAL_IS_DRAFT,
   type LegalBlock,
   type LegalContentKey,
-} from "../lib/legal-content.generated";
+} from "../lib/legal-content";
 
 /** Website pages for the legal documents. Text comes from doc/legal-final (generated). */
 export const LEGAL_PAGES: { key: LegalContentKey; href: string; label: string }[] = [

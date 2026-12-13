@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { LEGAL_PAGES } from "./legal-document";
 
 const quickLinks = [
   { label: "Home", href: "/" },
@@ -8,10 +9,7 @@ const quickLinks = [
   { label: "Contact Us", href: "/#contact" },
 ];
 
-const legalLinks = [
-  { label: "Privacy Policy", href: "/privacy-policy" },
-  { label: "Terms & Conditions", href: "/terms" },
-];
+const legalLinks = LEGAL_PAGES;
 
 const socialLinks = [
   {
@@ -146,18 +144,15 @@ export default function Footer() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p>© {new Date().getFullYear()} EVENTIS. All rights reserved.</p>
             <div className="flex flex-wrap gap-2">
-              <Link
-                href="/privacy-policy"
-                className="rounded-full px-3 py-1.5 text-sm font-semibold text-[#4a4a4a] transition hover:bg-[#f1eeeb] hover:text-[#111111]"
-              >
-                Privacy Policy
-              </Link>
-              <Link
-                href="/terms"
-                className="rounded-full px-3 py-1.5 text-sm font-semibold text-[#4a4a4a] transition hover:bg-[#f1eeeb] hover:text-[#111111]"
-              >
-                Terms
-              </Link>
+              {LEGAL_PAGES.slice(0, 2).map((page) => (
+                <Link
+                  key={page.href}
+                  href={page.href}
+                  className="rounded-full px-3 py-1.5 text-sm font-semibold text-[#4a4a4a] transition hover:bg-[#f1eeeb] hover:text-[#111111]"
+                >
+                  {page.label}
+                </Link>
+              ))}
             </div>
           </div>
         </div>

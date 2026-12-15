@@ -70,6 +70,9 @@ export function WebShell({ children }: { children: ReactNode }) {
     token ? "/auth/me" : null,
     profileVersion,
   )?.value;
+  if (path === "/scanner" || path.startsWith("/scanner/")) {
+    return <>{children}</>;
+  }
   const love = path === "/love" || path.startsWith("/love/");
   const live = path === "/live" || path.startsWith("/live/");
   const discover = path === "/search";

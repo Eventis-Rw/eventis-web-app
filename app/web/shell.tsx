@@ -72,7 +72,14 @@ export function WebShell({ children }: { children: ReactNode }) {
   )?.value;
   const love = path === "/love" || path.startsWith("/love/");
   const live = path === "/live" || path.startsWith("/live/");
-  const discover = path === "/search";
+  async function signOut() {
+    try {
+      await logout();
+    } finally {
+      drawer.current?.close();
+      router.push("/");
+    }
+  }
   function current(url: string) {
     if (url === "/organiser" && path.startsWith("/business/"))
       return !path.startsWith("/business/create");
@@ -88,14 +95,13 @@ export function WebShell({ children }: { children: ReactNode }) {
             return (
               visible.length > 0 && (
                 <div className="side-group" key={group[0].href}>
-                  {visible.map(({ label, href, icon }) => (
+                  {visible.map(({ label, href }) => (
                     <Link
                       key={href}
                       href={href}
                       aria-current={current(href) ? "page" : undefined}
                       onClick={() => drawer.current?.close()}
                     >
-                      <Icon name={icon} />
                       {label}
                     </Link>
                   ))}
@@ -127,14 +133,7 @@ export function WebShell({ children }: { children: ReactNode }) {
               <button
                 aria-label="Log out"
                 title="Log out"
-                onClick={async () => {
-                  try {
-                    await logout();
-                  } finally {
-                    drawer.current?.close();
-                    router.push("/");
-                  }
-                }}
+                onClick={() => void signOut()}
               >
                 <Icon name="exit" size={18} />
               </button>
@@ -150,10 +149,6 @@ export function WebShell({ children }: { children: ReactNode }) {
         className="web-frame"
         data-color-scope={love ? "love" : live ? "live" : "eventis"}
       >
-        <aside className="web-side">
-          <Brand />
-          {navigation()}
-        </aside>
         <dialog
           className="nav-drawer"
           ref={drawer}
@@ -186,29 +181,26 @@ export function WebShell({ children }: { children: ReactNode }) {
               </button>
               <Brand />
             </div>
-            {discover ? (
-              <span className="workspace-location">
-                <Icon name="compass" size={18} />
-                Explore
-              </span>
-            ) : (
-              <form
-                action="/search"
-                className="web-global-search"
-                role="search"
-              >
-                <Icon name="search" size={17} />
-                <input
-                  name="q"
-                  type="search"
-                  aria-label="Search events, artists, and venues"
-                  placeholder="Search Eventis"
-                />
-                <button aria-label="Search">
-                  <Icon name="arrow" size={16} />
-                </button>
-              </form>
-            )}
+            <nav aria-label="Primary navigation" className="top-navigation">
+              {[
+                { label: "Home", href: "/" },
+                { label: "Search", href: "/search" },
+                { label: "Chat", href: "/chat" },
+                { label: "Create", href: "/business/create" },
+                { label: "Organiser portal", href: "/organiser" },
+                { label: "FindLove", href: "/love" },
+                { label: "Live", href: "/live" },
+                ...(token ? [{ label: "Saved", href: "/saved-events" }] : []),
+              ].map(({ label, href }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={current(href) ? "page" : undefined}
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
             <div className="web-top-actions">
               {token ? (
                 <>
@@ -227,6 +219,13 @@ export function WebShell({ children }: { children: ReactNode }) {
                       initial={person?.displayName?.[0]}
                     />
                   </Link>
+                  <button
+                    className="web-logout"
+                    type="button"
+                    onClick={() => void signOut()}
+                  >
+                    Log out
+                  </button>
                 </>
               ) : (
                 <>
@@ -239,6 +238,10 @@ export function WebShell({ children }: { children: ReactNode }) {
             </div>
           </header>
           <main className="web-main">{children}</main>
+          <footer className="web-shell-footer">
+            <Link href="/help">Help & support</Link>
+            <Link href="/about">About</Link>
+          </footer>
         </div>
       </div>
     </CallsProvider>

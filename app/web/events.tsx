@@ -2,8 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getEventTiming } from "../lib/event-timing";
-import { useState, useSyncExternalStore } from "react";
-import { FeaturedOrganisers } from "./community";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Stories } from "./stories";
 import { Artwork, EmptyState, PageIntro } from "./presentation";
 import {
@@ -56,6 +55,7 @@ type Comment = {
   user: { displayName?: string; username?: string };
 };
 const categoryIcons: Record<string, IconName> = {
+  All: "grid",
   Music: "music",
   Sports: "sport",
   Business: "briefcase",
@@ -79,6 +79,24 @@ const categories = [
 const detail = (id: string) => "/event/" + encodeURIComponent(id);
 function date(value: string) {
   return new Date(value.slice(0, 10) + "T12:00:00");
+}
+function countdownFor(event: EventRow, now: number) {
+  const time = /^(\d{1,2}:\d{2})/.exec(event.time)?.[1] || "00:00";
+  const start = new Date(event.start_date.slice(0, 10) + "T" + time + ":00");
+  const remaining = start.getTime() - now;
+  if (!Number.isFinite(start.getTime()) || remaining <= 0) return null;
+  const totalMinutes = Math.floor(remaining / 60000);
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
+  const minutes = totalMinutes % 60;
+  return (
+    String(days).padStart(2, "0") +
+    "d : " +
+    String(hours).padStart(2, "0") +
+    "h : " +
+    String(minutes).padStart(2, "0") +
+    "m"
+  );
 }
 export function formatCompactCount(value?: number | null) {
   const n = Number(value || 0);
@@ -175,7 +193,13 @@ function Card({
   const [version, update] = useState(0),
     [comments, show] = useState(full),
     [message, notify] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [countdownNow, setCountdownNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!feed) return;
+    const timer = window.setInterval(() => setCountdownNow(Date.now()), 60000);
+    return () => window.clearInterval(timer);
+  }, [feed]);
   const summary =
     useData<NonNullable<EventRow["interactions"]>>(
       full || version ? base + "/interactions" : null,
@@ -287,6 +311,68 @@ function Card({
             icon={categoryIcons[event.category] || "calendar"}
           />
         </Link>
+        {feed && (
+          <>
+            <div className="feed-status-pill">
+              {timing.kind === "ended" ? (
+                <Icon name="calendar" size={16} />
+              ) : (
+                <Icon name="clock" size={16} />
+              )}
+              <span>
+                {timing.kind === "ended"
+                  ? timing.label
+                  : timing.kind === "live"
+                    ? "Happening now"
+                    : countdownFor(event, countdownNow) || timing.label}
+              </span>
+            </div>
+            <div className="feed-card-overlay">
+              <div className="feed-card-location">
+                <Icon name="pin" size={16} />
+                <span>{event.location}</span>
+              </div>
+              <h2>
+                <Link href={detail(event.id)}>{event.title}</Link>
+              </h2>
+              <div className="feed-card-organiser-row">
+                {event.organisation_id ? (
+                  <Link
+                    className="feed-card-organiser"
+                    href={"/organiser-profile/" + event.organisation_id}
+                  >
+                    <Artwork
+                      className="feed-organiser-avatar"
+                      src={event.organizer_avatar_url}
+                      initial={(event.organizer_name || "E")[0]}
+                      icon="user"
+                    />
+                    <span>{event.organizer_name || "Event organiser"}</span>
+                  </Link>
+                ) : (
+                  <div className="feed-card-organiser">
+                    <Artwork
+                      className="feed-organiser-avatar"
+                      src={event.organizer_avatar_url}
+                      initial={(event.organizer_name || "E")[0]}
+                      icon="user"
+                    />
+                    <span>{event.organizer_name || "Event organiser"}</span>
+                  </div>
+                )}
+                <strong>
+                  {event.is_paid
+                    ? event.price_minor
+                      ? event.currency +
+                        " " +
+                        Number(event.price_minor).toLocaleString()
+                      : "Paid entry"
+                    : "Free"}
+                </strong>
+              </div>
+            </div>
+          </>
+        )}
         {!feed && event.start_date && (
           <time className="poster-date" dateTime={event.start_date}>
             <small>
@@ -530,55 +616,9 @@ function Card({
           </button>
         </div>
         {feed && (
-          <div className="feed-caption">
-            {!!summary?.likeCount && (
-              <p className="feed-likes">
-                {summary.likeCount.toLocaleString()}{" "}
-                {summary.likeCount === 1 ? "like" : "likes"}
-              </p>
-            )}
-            <h2>
-              <Link href={detail(event.id)}>{event.title}</Link>
-            </h2>
-            {event.description && (
-              <p className="feed-description">{event.description}</p>
-            )}
-            <div className="feed-event-info">
-              {event.start_date && (
-                <span>
-                  <Icon name="calendar" size={14} />
-                  <time dateTime={event.start_date}>
-                    {date(event.start_date).toLocaleDateString("en", {
-                      month: "short",
-                      day: "numeric",
-                    })}
-                  </time>
-                  {event.time && <> · {event.time.slice(0, 5)}</>}
-                </span>
-              )}
-              <span>{event.category || "Event"}</span>
-              <span className="feed-admission">
-                {timing.kind === "ended"
-                  ? "Ended"
-                  : event.is_paid
-                    ? "Paid entry"
-                    : "Free entry"}
-              </span>
-            </div>
-            <button
-              className="feed-comment-link"
-              aria-expanded={comments}
-              onClick={() => show(!comments)}
-            >
-              {comments
-                ? "Hide comments"
-                : summary?.commentCount
-                  ? summary.commentCount === 1
-                    ? "View 1 comment"
-                    : `View all ${summary.commentCount} comments`
-                  : "Add a comment…"}
-            </button>
-          </div>
+          <Link className="feed-view-more" href={detail(event.id)}>
+            View More
+          </Link>
         )}
         {full &&
           event.booking_url &&
@@ -841,53 +881,6 @@ export function Feed({
             )}
           </Result>
         </div>
-        <aside className="web-rail">
-          <section className="web-panel">
-            <div className="rail-heading">
-              <h2>Upcoming events</h2>
-              <Link href="/search">Explore</Link>
-            </div>
-            <Result<List<EventRow>>
-              path={
-                "/events?limit=5&activeSince=" +
-                new Date().toLocaleDateString("en-CA")
-              }
-            >
-              {(r) => {
-                const now = new Date();
-                now.setHours(0, 0, 0, 0);
-                const upcoming = r.items
-                  .filter((e) => date(e.start_date) >= now)
-                  .sort((a, b) => a.start_date.localeCompare(b.start_date));
-                return upcoming.length ? (
-                  upcoming.map((e) => (
-                    <Link className="web-row" key={e.id} href={detail(e.id)}>
-                      <span className="web-datebox">
-                        <small>
-                          {date(e.start_date).toLocaleString("en", {
-                            month: "short",
-                          })}
-                        </small>
-                        {date(e.start_date).getDate()}
-                      </span>
-                      <span>
-                        <strong>{e.title}</strong>
-                        <small>{e.location}</small>
-                      </span>
-                    </Link>
-                  ))
-                ) : (
-                  <p className="web-muted">No upcoming events listed.</p>
-                );
-              }}
-            </Result>
-          </section>
-          <FeaturedOrganisers />
-          <div className="rail-footer">
-            <Link href="/terms">Terms</Link> ·{" "}
-            <Link href="/privacy-policy">Privacy</Link>
-          </div>
-        </aside>
       </div>
     </div>
   );

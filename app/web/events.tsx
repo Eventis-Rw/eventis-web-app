@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { getEventTiming } from "../lib/event-timing";
+import { advertisements } from "../lib/advertisements";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Stories } from "./stories";
 import { Artwork, EmptyState, PageIntro } from "./presentation";
@@ -893,6 +895,30 @@ export function Feed({
             )}
           </Result>
         </div>
+        {!search && (
+          <aside className="feed-advertisements" aria-label="Featured offers">
+            {advertisements.map((ad) => (
+              <Link
+                className="feed-ad-card"
+                href={"/advertisements/" + ad.slug}
+                key={ad.slug}
+              >
+                <div className="feed-ad-image">
+                  <Image src={ad.image} alt={ad.imageAlt} fill sizes="230px" />
+                  <span className="feed-ad-badge">{ad.badge}</span>
+                  <span className="feed-ad-offer">{ad.offer}</span>
+                </div>
+                <div className="feed-ad-copy">
+                  <h2>{ad.title}</h2>
+                  <p>{ad.description}</p>
+                </div>
+                <span className="feed-ad-action">
+                  {ad.action}
+                </span>
+              </Link>
+            ))}
+          </aside>
+        )}
       </div>
     </div>
   );

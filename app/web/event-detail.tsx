@@ -703,17 +703,16 @@ function EventDetailView({ event }: { event: EventRow }) {
               href={"/booking/" + event.id}
             >
               <Icon name="ticket" size={18} />
-              Buy tickets
+              Select seats & buy tickets
             </Link>
           ) : (
-            <button
-              type="button"
+            <Link
               className="living-primary-pill"
-              onClick={() => void shareEvent()}
+              href={"/booking/" + event.id}
             >
-              <EventisShareIcon size={18} />
-              Share event
-            </button>
+              <Icon name="ticket" size={18} />
+              Reserve free pass
+            </Link>
           )}
         </div>
       </div>

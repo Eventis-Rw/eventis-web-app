@@ -595,9 +595,33 @@ function VerificationResultCard({
               <div className="text-white/55 uppercase font-semibold">Ticket</div>
               <div className="font-bold text-white mt-0.5">
                 {result.ticket.tier_name}
-                {result.ticket.table_label ? ` · ${result.ticket.table_label}` : ""}
               </div>
             </div>
+            {(result.ticket.section_name ||
+              result.ticket.table_number ||
+              result.ticket.table_label ||
+              result.ticket.seat_label) ? (
+              <div>
+                <div className="text-white/55 uppercase font-semibold">
+                  Assigned Seating
+                </div>
+                <div className="font-bold text-[#F5B82E] mt-0.5">
+                  {[
+                    result.ticket.section_name
+                      ? `Sec ${result.ticket.section_name}`
+                      : null,
+                    result.ticket.table_number || result.ticket.table_label
+                      ? `Table ${result.ticket.table_number || result.ticket.table_label}`
+                      : null,
+                    result.ticket.seat_label
+                      ? `Seat ${result.ticket.seat_label}`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </div>
+              </div>
+            ) : null}
             <div>
               <div className="text-white/55 uppercase font-semibold">Code</div>
               <div className="font-mono font-bold text-white mt-0.5">

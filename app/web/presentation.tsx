@@ -100,10 +100,12 @@ export function ActionTile({
 export function EmptyState({
   icon,
   title,
+  text,
   children,
 }: {
   icon: IconName;
   title: string;
+  text?: string;
   children?: ReactNode;
 }) {
   return (
@@ -112,6 +114,11 @@ export function EmptyState({
         <Icon name={icon} size={28} />
       </span>
       <h3>{title}</h3>
+      {text && (
+        <p style={{ maxWidth: 340, margin: "6px auto 12px", color: "#94a3b8", fontSize: 14, lineHeight: 1.5 }}>
+          {text}
+        </p>
+      )}
       {children}
     </div>
   );

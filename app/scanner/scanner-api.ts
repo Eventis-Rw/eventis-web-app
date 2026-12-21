@@ -61,7 +61,10 @@ export interface ScannerVerifyResponse {
     ticket_code: string;
     attendee_name: string;
     tier_name: string;
+    section_name?: string | null;
     table_label: string | null;
+    table_number?: string | null;
+    seat_label?: string | null;
     checked_in_at: string | null;
   } | null;
   gate_name: string | null;

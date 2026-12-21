@@ -7,6 +7,8 @@ import { EventisSaveIcon, Icon } from "./icons";
 import { api } from "./api";
 import { Member, Result, useData, useToken } from "./ui";
 import type { EventRow, List } from "./events";
+import { CustomerVenueBooking } from "./venue/customer-booking";
+import { MyDigitalTickets } from "./venue/my-tickets";
 
 type OrganisationDetail = {
   id?: string;
@@ -277,97 +279,22 @@ export function OrganiserProfile({ id }: { id: string }) {
   );
 }
 
-type Booking = {
-  id: string;
-  userId: string;
-  eventId: string;
-  eventTitle: string;
-  eventLocation: string;
-  eventDate: string;
-  quantity: number;
-  status: string;
-  ticketCode: string;
-};
 export function Tickets({ id, event }: { id?: string; event?: string }) {
+  if (event) {
+    return (
+      <div className="web-sequence">
+        <PageIntro title="Select seats & checkout" />
+        <Result<EventRow> path={"/events/" + encodeURIComponent(event)}>
+          {(e) => <CustomerVenueBooking event={e} />}
+        </Result>
+      </div>
+    );
+  }
   return (
     <div className="web-sequence">
-      <PageIntro title={event ? "Event admission" : "Your tickets"} />
+      <PageIntro title={id ? "Digital Ticket Pass" : "Your tickets"} />
       <Member>
-        <Result<{ id: string }> path="/auth/me">
-          {(user) => {
-            let entries: Booking[] = [];
-            try {
-              entries = JSON.parse(
-                localStorage.getItem("@eventis_bookings_v2") || "[]",
-              );
-            } catch {}
-            const bookings = entries.filter(
-              (b) =>
-                b.userId === user.id &&
-                (!id || b.id === id) &&
-                (!event || b.eventId === event),
-            );
-            if (bookings.length)
-              return bookings.map((b) => (
-                <article key={b.id} className="web-panel admission-card">
-                  <span className="tile-icon">
-                    <Icon name="ticket" />
-                  </span>
-                  <h2>
-                    <Link href={"/ticket/" + b.id}>{b.eventTitle}</Link>
-                  </h2>
-                  <p>
-                    {b.eventDate} · {b.eventLocation}
-                  </p>
-                  <p>
-                    {b.quantity} · {b.status}
-                  </p>
-                  <strong>{b.ticketCode}</strong>
-                </article>
-              ));
-            return event ? (
-              <Result<EventRow> path={"/events/" + event}>
-                {(e) => (
-                  <section className="web-panel admission-card">
-                    <Artwork
-                      className="admission-art"
-                      src={e.cover_image}
-                      icon="ticket"
-                    />
-                    <h2>{e.title}</h2>
-                    <p>
-                      {e.is_paid
-                        ? e.price_minor
-                          ? e.currency + " " + e.price_minor
-                          : "Paid entry"
-                        : "Free entry"}
-                    </p>
-                    <p>
-                      {e.location} · {e.start_date} · {e.time}
-                    </p>
-                    {e.booking_url && /^https?:\/\//i.test(e.booking_url) && (
-                      <a
-                        className="web-cta"
-                        rel="noreferrer"
-                        target="_blank"
-                        href={e.booking_url}
-                      >
-                        Open organiser ticket page
-                      </a>
-                    )}
-                  </section>
-                )}
-              </Result>
-            ) : (
-              <EmptyState
-                icon="ticket"
-                title="No tickets saved in this browser"
-              >
-                <Link href="/">Discover events</Link>
-              </EmptyState>
-            );
-          }}
-        </Result>
+        <MyDigitalTickets passId={id} />
       </Member>
     </div>
   );

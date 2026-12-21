@@ -130,6 +130,18 @@ export function OrganiserEvents() {
                         >
                           Edit event
                         </Link>
+                        <Link
+                          className="web-button"
+                          href={"/business/venue-builder/" + e.id}
+                        >
+                          2D/3D Venue
+                        </Link>
+                        <Link
+                          className="web-button"
+                          href={"/business/venue-dashboard/" + e.id}
+                        >
+                          Live Dashboard
+                        </Link>
                         <Link className="web-button" href={"/event/" + e.id}>
                           View event <Icon name="arrow" size={14} />
                         </Link>

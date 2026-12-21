@@ -125,7 +125,7 @@ export function CallsProvider({ children }: { children: ReactNode }) {
       if (!alive) return;
       connection = io(
         process.env.NEXT_PUBLIC_EVENTIS_API_URL ||
-          "https://eventis-api.brother-1.hubfly.app",
+          "http://139.84.244.29:3000",
         { transports: ["websocket"], auth: { token } },
       );
       socket.current = connection;

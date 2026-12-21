@@ -3,12 +3,27 @@ import Link from "next/link";
 import { ActionTile, EmptyState, PageIntro } from "./presentation";
 import { Icon } from "./icons";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Analytics } from "./analytics";
 import { OrganiserEvents } from "./organiser-events";
 import { api, upload } from "./api";
 import { ActionForm, Field, Links, Member, Result } from "./ui";
 import type { EventRow, List } from "./events";
+import {
+  fetchEventTicketing,
+  importTemplateToEvent,
+  listVenueTemplates,
+  saveEventTicketing,
+} from "./venue/api";
+import {
+  TICKET_CATEGORY_OPTIONS,
+  type EventSeatingMode,
+  type SavedVenueTemplate,
+  type TicketTierCategory,
+} from "./venue/types";
+import { OrganiserVenueDashboard } from "./venue/venue-dashboard";
+import { VenueDesignerStudio } from "./venue/venue-designer";
+import { MyVenueDesigns } from "./venue/venue-designs";
 
 type Plan = {
   id: string;
@@ -272,12 +287,94 @@ function OrganisationForm({
     </ActionForm>
   );
 }
+type DraftTierRow = {
+  id?: string;
+  name: string;
+  category: TicketTierCategory;
+  price_minor: string;
+  capacity: string;
+  per_order_max: string;
+  sales_start_at: string;
+  sales_end_at: string;
+  description: string;
+  is_active: boolean;
+};
+
 function PublishEvent({ event }: { event?: EventRow }) {
   const [paid, setPaid] = useState(!!event?.is_paid);
+  const [seatingMode, setSeatingMode] = useState<EventSeatingMode>("standard");
+  const [selectedTemplateId, setSelectedTemplateId] = useState("");
+  const [openDesignerAfterSave, setOpenDesignerAfterSave] = useState(false);
+  const [savedTemplates, setSavedTemplates] = useState<SavedVenueTemplate[]>([]);
+  const [tiers, setTiers] = useState<DraftTierRow[]>([
+    {
+      name: "Early Bird",
+      category: "early_bird",
+      price_minor: "15000",
+      capacity: "100",
+      per_order_max: "6",
+      sales_start_at: "",
+      sales_end_at: "",
+      description: "Limited discounted launch tickets",
+      is_active: true,
+    },
+    {
+      name: "Regular",
+      category: "regular",
+      price_minor: event?.price_minor || "25000",
+      capacity: "300",
+      per_order_max: "10",
+      sales_start_at: "",
+      sales_end_at: "",
+      description: "Standard event admission",
+      is_active: true,
+    },
+  ]);
   const router = useRouter();
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const [tpls, cfg] = await Promise.all([
+        listVenueTemplates().catch(() => []),
+        event ? fetchEventTicketing(event.id) : Promise.resolve(null),
+      ]);
+      if (!alive) return;
+      setSavedTemplates(tpls);
+      if (cfg) {
+        setSeatingMode(cfg.seating_mode || "standard");
+        if (cfg.tiers.length) {
+          setTiers(
+            cfg.tiers.map((t) => ({
+              id: t.id,
+              name: t.name,
+              category: t.category || "regular",
+              price_minor: String(t.price_minor || "0"),
+              capacity: t.capacity != null ? String(t.capacity) : "",
+              per_order_max: String(t.per_order_max || 10),
+              sales_start_at: t.sales_start_at ? t.sales_start_at.slice(0, 10) : "",
+              sales_end_at: t.sales_end_at ? t.sales_end_at.slice(0, 10) : "",
+              description: t.description || "",
+              is_active: t.is_active,
+            })),
+          );
+        }
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [event]);
+
   return (
     <ActionForm
-      label={event ? "Save changes" : "Publish event"}
+      label={
+        openDesignerAfterSave
+          ? "Save & Open 2D/3D Venue Designer"
+          : event
+            ? "Save changes"
+            : "Publish event"
+      }
       submit={async (f) => {
         if (!(f.get("cover_image") as File)?.size) f.delete("cover_image");
         f.set("status", event?.status || "published");
@@ -305,7 +402,54 @@ function PublishEvent({ event }: { event?: EventRow }) {
           event ? "PATCH" : "POST",
           f,
         );
-        router.push("/event/" + r.id);
+
+        // Save Eventis 3-mode ticketing config & categories (Early Bird, VIP, VVIP, etc.)
+        const activeTiers = paid
+          ? tiers.filter((t) => t.name.trim())
+          : [
+              {
+                name: "Free RSVP",
+                category: "regular" as TicketTierCategory,
+                price_minor: "0",
+                capacity: "",
+                per_order_max: "1",
+                sales_start_at: "",
+                sales_end_at: "",
+                description: "Free digital QR ticket",
+                is_active: true,
+              },
+            ];
+        if (activeTiers.length > 0) {
+          await saveEventTicketing(r.id, {
+            mode: "in_app",
+            seating_mode: seatingMode,
+            rsvp_enabled: !paid,
+            currency: "RWF",
+            tiers: activeTiers.map((t) => ({
+              ...(t.id ? { id: t.id } : {}),
+              name: t.name.trim(),
+              category: t.category,
+              description: t.description.trim() || null,
+              price_minor: String(Math.max(0, Math.trunc(Number(t.price_minor) || 0))),
+              currency: "RWF",
+              capacity: t.capacity.trim() ? Math.max(1, Math.trunc(Number(t.capacity))) : null,
+              per_order_max: Math.max(1, Math.trunc(Number(t.per_order_max) || 10)),
+              is_active: t.is_active,
+              sales_start_at: t.sales_start_at ? new Date(t.sales_start_at + "T00:00:00Z").toISOString() : null,
+              sales_end_at: t.sales_end_at ? new Date(t.sales_end_at + "T23:59:59Z").toISOString() : null,
+            })),
+          }).catch(() => {});
+        }
+
+        if (seatingMode !== "standard" && selectedTemplateId) {
+          await importTemplateToEvent(r.id, selectedTemplateId).catch(() => {});
+        }
+
+        if (openDesignerAfterSave || (seatingMode !== "standard" && !selectedTemplateId && !event)) {
+          router.push("/business/venue-builder/" + r.id);
+        } else {
+          router.push("/event/" + r.id);
+        }
       }}
     >
       <Field name="title" label="Event title" defaultValue={event?.title} />
@@ -362,6 +506,68 @@ function PublishEvent({ event }: { event?: EventRow }) {
         />
       </div>
       <Field name="capacity" label="Capacity" type="number" required={false} />
+
+      {/* 3-Mode Eventis Ticketing & Venue Designer Integration */}
+      <label>
+        Ticketing & Seating Mode
+        <select
+          value={seatingMode}
+          onChange={(e) => setSeatingMode(e.target.value as EventSeatingMode)}
+        >
+          <option value="standard">Standard ticketing (no assigned seats)</option>
+          <option value="reserved">Reserved seating & tables (2D / 3D Venue Map)</option>
+          <option value="mixed">Mixed ticketing (reserved seating + general admission)</option>
+        </select>
+      </label>
+
+      {seatingMode !== "standard" && (
+        <div
+          style={{
+            padding: 12,
+            borderRadius: 12,
+            background: "rgba(245, 184, 46, 0.08)",
+            border: "1px solid rgba(245, 184, 46, 0.3)",
+            display: "flex",
+            flexDirection: "column",
+            gap: 8,
+          }}
+        >
+          <strong style={{ fontSize: 13, color: "#fde68a" }}>2D & 3D Venue Layout Setup</strong>
+          <label>
+            Choose an existing venue template (optional)
+            <select
+              value={selectedTemplateId}
+              onChange={(e) => setSelectedTemplateId(e.target.value)}
+            >
+              <option value="">Create a new design in 2D / 3D Venue Studio</option>
+              {savedTemplates.map((tpl) => (
+                <option key={tpl.id} value={tpl.id}>
+                  {tpl.name} ({tpl.category} · {tpl.total_capacity} seats)
+                </option>
+              ))}
+            </select>
+          </label>
+          <label style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <input
+              type="checkbox"
+              checked={openDesignerAfterSave}
+              onChange={(e) => setOpenDesignerAfterSave(e.target.checked)}
+            />
+            Open 2D / 3D Venue Designer immediately after saving
+          </label>
+          {event && (
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <Link href={"/business/venue-builder/" + event.id} className="web-cta" style={{ padding: "6px 12px", fontSize: 12 }}>
+                Open 2D / 3D Venue Designer
+              </Link>
+              <Link href={"/business/venue-dashboard/" + event.id} className="web-button" style={{ padding: "6px 12px", fontSize: 12 }}>
+                Live Venue Dashboard
+              </Link>
+            </div>
+          )}
+        </div>
+      )}
+
       <label>
         Admission
         <select
@@ -372,21 +578,139 @@ function PublishEvent({ event }: { event?: EventRow }) {
           <option value="paid">Paid</option>
         </select>
       </label>
+
       {paid && (
         <>
           <Field
             name="price_minor"
-            label="Price in RWF (optional)"
+            label="Starting price in RWF (optional)"
             type="number"
             required={false}
             defaultValue={event?.price_minor}
           />
           <Field
             name="booking_url"
-            label="Ticket purchase URL"
+            label="External ticket URL (optional — leave blank for built-in Eventis checkout)"
             type="url"
+            required={false}
             defaultValue={event?.booking_url}
           />
+
+          {/* Ticket Categories & Pricing Builder */}
+          <div
+            style={{
+              padding: 12,
+              borderRadius: 12,
+              background: "rgba(255,255,255,0.03)",
+              border: "1px solid rgba(255,255,255,0.1)",
+              display: "flex",
+              flexDirection: "column",
+              gap: 10,
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <strong style={{ fontSize: 13 }}>Ticket Categories & Pricing</strong>
+              <button
+                type="button"
+                className="web-button"
+                style={{ padding: "4px 10px", fontSize: 12 }}
+                onClick={() =>
+                  setTiers((prev) => [
+                    ...prev,
+                    {
+                      name: "VIP",
+                      category: "vip",
+                      price_minor: "50000",
+                      capacity: "50",
+                      per_order_max: "6",
+                      sales_start_at: "",
+                      sales_end_at: "",
+                      description: "",
+                      is_active: true,
+                    },
+                  ])
+                }
+              >
+                + Add Category
+              </button>
+            </div>
+            {tiers.map((tier, idx) => (
+              <div
+                key={idx}
+                style={{
+                  padding: 10,
+                  borderRadius: 10,
+                  background: "rgba(255,255,255,0.03)",
+                  border: "1px solid rgba(255,255,255,0.08)",
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
+                  gap: 8,
+                }}
+              >
+                <input
+                  placeholder="Tier name (e.g. Early Bird)"
+                  value={tier.name}
+                  onChange={(e) =>
+                    setTiers((p) => p.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))
+                  }
+                />
+                <select
+                  value={tier.category}
+                  onChange={(e) =>
+                    setTiers((p) =>
+                      p.map((x, i) => (i === idx ? { ...x, category: e.target.value as TicketTierCategory } : x)),
+                    )
+                  }
+                >
+                  {TICKET_CATEGORY_OPTIONS.map((c) => (
+                    <option key={c.value} value={c.value}>{c.label}</option>
+                  ))}
+                </select>
+                <input
+                  type="number"
+                  placeholder="Price (RWF)"
+                  value={tier.price_minor}
+                  onChange={(e) =>
+                    setTiers((p) => p.map((x, i) => (i === idx ? { ...x, price_minor: e.target.value } : x)))
+                  }
+                />
+                <input
+                  type="number"
+                  placeholder="Quantity"
+                  value={tier.capacity}
+                  onChange={(e) =>
+                    setTiers((p) => p.map((x, i) => (i === idx ? { ...x, capacity: e.target.value } : x)))
+                  }
+                />
+                <input
+                  type="date"
+                  title="Sales start date"
+                  value={tier.sales_start_at}
+                  onChange={(e) =>
+                    setTiers((p) => p.map((x, i) => (i === idx ? { ...x, sales_start_at: e.target.value } : x)))
+                  }
+                />
+                <input
+                  type="date"
+                  title="Sales end date"
+                  value={tier.sales_end_at}
+                  onChange={(e) =>
+                    setTiers((p) => p.map((x, i) => (i === idx ? { ...x, sales_end_at: e.target.value } : x)))
+                  }
+                />
+                {tiers.length > 1 && (
+                  <button
+                    type="button"
+                    className="web-button"
+                    style={{ fontSize: 12, color: "#f87171" }}
+                    onClick={() => setTiers((p) => p.filter((_, i) => i !== idx))}
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
         </>
       )}
       <Field
@@ -402,6 +726,8 @@ function PublishEvent({ event }: { event?: EventRow }) {
 const orgNav: [string, string][] = [
   ["Overview", "/organiser"],
   ["My events", "/business/events"],
+  ["Venue designs", "/business/venue-designs"],
+  ["2D / 3D Studio", "/business/venue-builder"],
   ["My stories", "/business/stories"],
   ["Create", "/business/create"],
   ["Organisation", "/business/organisation"],
@@ -429,9 +755,13 @@ export function Organiser({
     ? "/organiser"
     : section.startsWith("create")
       ? "/business/create"
-      : section === "event"
+      : section === "event" || section === "venue-dashboard"
         ? "/business/events"
-        : undefined;
+        : section === "venue-designs"
+          ? "/business/venue-designs"
+          : section === "venue-builder"
+            ? "/business/venue-builder"
+            : undefined;
   return (
     <div>
       <PageIntro title="Organiser portal" />
@@ -618,6 +948,15 @@ export function Organiser({
                   />
                 </div>
               </>
+            ) : section === "venue-designs" ? (
+              <MyVenueDesigns />
+            ) : section === "venue-builder" ? (
+              <VenueDesignerStudio
+                eventId={id && !id.startsWith("template-") ? id : undefined}
+                templateId={id && id.startsWith("template-") ? id.slice("template-".length) : undefined}
+              />
+            ) : section === "venue-dashboard" && id ? (
+              <OrganiserVenueDashboard eventId={id} />
             ) : section === "events" ? (
               <OrganiserEvents />
             ) : section === "organisation" ||
@@ -662,6 +1001,16 @@ export function Organiser({
                             href="/business/create-event"
                             icon="calendar"
                             title="Publish an event"
+                          />
+                          <ActionTile
+                            href="/business/venue-designs"
+                            icon="grid"
+                            title="My venue designs"
+                          />
+                          <ActionTile
+                            href="/business/venue-builder"
+                            icon="compass"
+                            title="2D / 3D Venue Studio"
                           />
                           <ActionTile
                             href="/business/create-story"

@@ -833,9 +833,21 @@ export function Feed({
                   ))}
                 </div>
                 {!r.items.length && (
-                  <EmptyState icon="search" title="No matching events">
-                    <Link href={search ? "/search" : "/"}>Clear filters</Link>
-                  </EmptyState>
+                  category === "All" && !query ? (
+                    <EmptyState
+                      icon="calendar"
+                      title="Great experiences are on the way"
+                      text="No live events just yet — exciting concerts, hangouts, and moments are being curated for you. Check back soon!"
+                    />
+                  ) : (
+                    <EmptyState
+                      icon="search"
+                      title="No matching events just yet"
+                      text="Nothing matches this filter right now — feel free to explore all upcoming experiences."
+                    >
+                      <Link href={search ? "/search" : "/"}>Explore all events</Link>
+                    </EmptyState>
+                  )
                 )}
                 <nav
                   className="web-actions feed-pagination"

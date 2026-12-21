@@ -995,7 +995,7 @@ function ChatWorkspace({ id }: { id?: string }) {
       if (!alive) return;
       const socket = io(
         process.env.NEXT_PUBLIC_EVENTIS_API_URL ||
-          "https://eventis-api.brother-1.hubfly.app",
+          "http://139.84.244.29:3000",
         { transports: ["websocket"], auth: { token }, path: "/socket.io" },
       );
       const sync = () => update((n) => n + 1);

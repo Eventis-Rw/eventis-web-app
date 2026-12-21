@@ -95,13 +95,14 @@ export function WebShell({ children }: { children: ReactNode }) {
             return (
               visible.length > 0 && (
                 <div className="side-group" key={group[0].href}>
-                  {visible.map(({ label, href }) => (
+                  {visible.map(({ label, href, icon }) => (
                     <Link
                       key={href}
                       href={href}
                       aria-current={current(href) ? "page" : undefined}
                       onClick={() => drawer.current?.close()}
                     >
+                      <Icon name={icon} />
                       {label}
                     </Link>
                   ))}
@@ -139,6 +140,16 @@ export function WebShell({ children }: { children: ReactNode }) {
               </button>
             </div>
           )}
+          {!token && (
+            <div className="session-account session-guest">
+              <Link href="/auth/login" onClick={() => drawer.current?.close()}>
+                Log in
+              </Link>
+              <Link href="/auth/register" onClick={() => drawer.current?.close()}>
+                Sign up
+              </Link>
+            </div>
+          )}
         </footer>
       </>
     );
@@ -149,6 +160,10 @@ export function WebShell({ children }: { children: ReactNode }) {
         className="web-frame"
         data-color-scope={love ? "love" : live ? "live" : "eventis"}
       >
+        <aside className="web-side">
+          <Brand />
+          {navigation()}
+        </aside>
         <dialog
           className="nav-drawer"
           ref={drawer}

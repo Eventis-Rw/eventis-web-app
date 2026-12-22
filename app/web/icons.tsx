@@ -7,6 +7,12 @@ const paths = {
   refresh:
     "M20 7v5h-5M4 17v-5h5M5.2 7a8 8 0 0 1 13.2-2L20 7M4 17l1.6 2A8 8 0 0 0 18.8 17",
   more: "M5 12h.01M12 12h.01M19 12h.01",
+  moreCircle:
+    "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM8 12h.01M12 12h.01M16 12h.01",
+  sparkles:
+    "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3ZM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z",
+  verified:
+    "M12 2.5l2.3 1.7 2.8-.2 1.2 2.6 2.5 1.3-.3 2.8 1.5 2.4-1.5 2.4.3 2.8-2.5 1.3-1.2 2.6-2.8-.2L12 21.5l-2.3-1.7-2.8.2-1.2-2.6-2.5-1.3.3-2.8L2 10.9l1.5-2.4-.3-2.8 2.5-1.3 1.2-2.6 2.8.2L12 2.5Zm-2.5 9.8 1.8 1.8 3.7-3.9",
   chevron: "m6 9 6 6 6-6",
   chevronLeft: "m15 5-7 7 7 7",
   arrowUp: "M12 19V5m-6 6 6-6 6 6",
@@ -278,16 +284,127 @@ export function EventisDualHeartIcon({
   );
 }
 
+/** Bespoke rounded duotone category icons crafted for Eventis's Nunito + obsidian aesthetic */
+export function CategoryIcon({
+  category,
+  active = false,
+  size = 21,
+}: {
+  category: string;
+  active?: boolean;
+  size?: number;
+}) {
+  const fillOpacity = active ? 0.24 : 0.12;
+  const sw = active ? 1.9 : 1.7;
+
+  switch (category) {
+    case "All":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3.2" y="3.2" width="7.4" height="7.4" rx="2.4" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth={sw} />
+          <rect x="13.4" y="3.2" width="7.4" height="7.4" rx="3.7" fill="currentColor" fillOpacity={active ? 0.38 : 0.18} stroke="currentColor" strokeWidth={sw} />
+          <rect x="3.2" y="13.4" width="7.4" height="7.4" rx="2.4" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth={sw} />
+          <rect x="13.4" y="13.4" width="7.4" height="7.4" rx="2.4" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth={sw} />
+        </svg>
+      );
+
+    case "Music":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M9.5 17.5V6.2c0-.8.56-1.48 1.34-1.64l7.4-1.48c1.05-.21 2.01.6 2.01 1.66v10.76" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M9.5 9.6 20.25 7.5" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" />
+          <circle cx="6.75" cy="17.75" r="2.85" fill="currentColor" fillOpacity={fillOpacity + 0.12} stroke="currentColor" strokeWidth={sw} />
+          <circle cx="17.4" cy="15.75" r="2.85" fill="currentColor" fillOpacity={fillOpacity + 0.12} stroke="currentColor" strokeWidth={sw} />
+        </svg>
+      );
+
+    case "Sports":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M7.5 4.2h9v5.4a4.5 4.5 0 0 1-9 0V4.2Z" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth={sw} strokeLinejoin="round" />
+          <path d="M7.5 6.2H5.1a1.6 1.6 0 0 0-1.6 1.6v.6a3.4 3.4 0 0 0 3.4 3.4h.9M16.5 6.2h2.4a1.6 1.6 0 0 1 1.6 1.6v.6a3.4 3.4 0 0 1-3.4 3.4h-.9" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" />
+          <path d="M12 14.1v4.2M8.4 19.8h7.2a1 1 0 0 0 0-1.5h-7.2a1 1 0 0 0 0 1.5Z" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+
+    case "Business":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3.2" y="7.2" width="17.6" height="12.6" rx="3" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth={sw} />
+          <path d="M8.6 7.2V5.6a2 2 0 0 1 2-2h2.8a2 2 0 0 1 2 2v1.6" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" />
+          <path d="M3.5 12.2c2.7 1.35 5.6 2 8.5 2s5.8-.65 8.5-2" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" />
+          <circle cx="12" cy="14" r="1.15" fill="currentColor" />
+        </svg>
+      );
+
+    case "Food":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4.2 15.8h15.6c0-4.3-3.5-7.8-7.8-7.8s-7.8 3.5-7.8 7.8Z" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth={sw} strokeLinejoin="round" />
+          <path d="M2.8 18.6h18.4" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" />
+          <circle cx="12" cy="6.2" r="1.4" fill="currentColor" fillOpacity={fillOpacity + 0.15} stroke="currentColor" strokeWidth={sw} />
+          <path d="M8.5 12.6c.7-.9 1.9-1.5 3.5-1.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.7" />
+        </svg>
+      );
+
+    case "Tech":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="6.2" y="6.2" width="11.6" height="11.6" rx="2.8" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth={sw} />
+          <rect x="9.6" y="9.6" width="4.8" height="4.8" rx="1.2" fill="currentColor" fillOpacity={active ? 0.5 : 0.25} stroke="currentColor" strokeWidth="1.5" />
+          <path d="M9.5 3.2v3M14.5 3.2v3M9.5 17.8v3M14.5 17.8v3M3.2 9.5h3M3.2 14.5h3M17.8 9.5h3M17.8 14.5h3" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" />
+        </svg>
+      );
+
+    case "Art":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3.2a8.8 8.8 0 1 0 0 17.6h1.2a2.1 2.1 0 0 0 1.48-3.58 1.9 1.9 0 0 1 1.35-3.24h2.17a2.6 2.6 0 0 0 2.6-2.6C20.8 6.8 16.9 3.2 12 3.2Z" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth={sw} strokeLinejoin="round" />
+          <circle cx="8" cy="10.2" r="1.25" fill="currentColor" />
+          <circle cx="11.4" cy="7.6" r="1.25" fill="currentColor" />
+          <circle cx="15.4" cy="8.8" r="1.25" fill="currentColor" />
+          <circle cx="7.8" cy="14.4" r="1.25" fill="currentColor" />
+        </svg>
+      );
+
+    case "Nightlife":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M19.4 14.3A7.8 7.8 0 0 1 9.7 4.6a7.8 7.8 0 1 0 9.7 9.7Z" fill="currentColor" fillOpacity={fillOpacity + 0.08} stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M17.5 4.2v3.2M15.9 5.8h3.2" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
+          <circle cx="20.2" cy="9.4" r="1" fill="currentColor" />
+        </svg>
+      );
+
+    case "Community":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="9.2" cy="8.2" r="3" fill="currentColor" fillOpacity={fillOpacity + 0.08} stroke="currentColor" strokeWidth={sw} />
+          <path d="M3.6 19.2c0-2.9 2.5-5 5.6-5s5.6 2.1 5.6 5" fill="currentColor" fillOpacity={fillOpacity} stroke="currentColor" strokeWidth={sw} strokeLinecap="round" />
+          <circle cx="16.4" cy="9.4" r="2.35" stroke="currentColor" strokeWidth={sw} />
+          <path d="M16.6 14.5c2.2.35 3.9 2 3.9 4.5" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" />
+        </svg>
+      );
+
+    default:
+      return <Icon name="calendar" size={size} strokeWidth={sw} />;
+  }
+}
+
 export function Icon({
   name,
   size = 20,
   style,
   saved,
+  strokeWidth = 1.75,
+  filled = false,
 }: {
   name: IconName;
   size?: number;
   style?: CSSProperties;
   saved?: boolean;
+  strokeWidth?: number;
+  filled?: boolean;
 }) {
   if (name === "chat") return <EventisCommentIcon size={size} style={style} />;
   if (name === "share") return <EventisShareIcon size={size} style={style} />;
@@ -301,9 +418,9 @@ export function Icon({
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
+      fill={filled ? "currentColor" : "none"}
       stroke="currentColor"
-      strokeWidth="1.75"
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

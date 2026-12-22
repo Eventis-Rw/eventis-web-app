@@ -207,13 +207,6 @@ function StoryTray({ signedIn }: { signedIn: boolean }) {
               </span>
             ))}
           </div>
-        ) : !stories.length && !error ? (
-          <p className="story-empty">
-            {signedIn
-              ? "Share a moment with your community."
-              : "Sign in to share your story."}
-            <span>Stories stay here for 24 hours.</span>
-          </p>
         ) : null}
       </div>
       {error && (

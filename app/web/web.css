@@ -16,9 +16,9 @@
   color: var(--foreground);
   font:
     400 15px/1.55 var(--font-eventis),
-    Inter,
+    "Nunito",
     sans-serif;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.005em;
   display: grid;
   grid-template-columns: 224px minmax(0, 1fr);
   min-height: 100dvh;

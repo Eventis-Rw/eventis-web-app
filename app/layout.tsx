@@ -5,12 +5,14 @@ import "./web/web.css";
 import "./web/parity.css";
 import { WebShell } from "./web/shell";
 
-const inter = localFont({
+const nunito = localFont({
   src: [
-    { path: "./fonts/inter-400.ttf", weight: "400" },
-    { path: "./fonts/inter-500.ttf", weight: "500" },
-    { path: "./fonts/inter-600.ttf", weight: "600" },
-    { path: "./fonts/inter-700.ttf", weight: "700" },
+    { path: "./fonts/Nunito_400Regular.ttf", weight: "400" },
+    { path: "./fonts/Nunito_500Medium.ttf", weight: "500" },
+    { path: "./fonts/Nunito_600SemiBold.ttf", weight: "600" },
+    { path: "./fonts/Nunito_700Bold.ttf", weight: "700" },
+    { path: "./fonts/Nunito_800ExtraBold.ttf", weight: "800" },
+    { path: "./fonts/Nunito_900Black.ttf", weight: "900" },
   ],
   variable: "--font-eventis",
   display: "swap",
@@ -32,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${nunito.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <WebShell>{children}</WebShell>

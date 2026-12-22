@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { getEventTiming } from "../lib/event-timing";
 import { api } from "./api";
 import { ChatDialog } from "./chat-controls";
@@ -66,11 +67,9 @@ function EventDetailView({ event }: { event: EventRow }) {
   const router = useRouter();
   const token = useToken();
   const base = "/events/" + event.id;
-  const heroActionsRef = useRef<HTMLDivElement>(null);
 
   const [version, update] = useState(0);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [collapsed, setCollapsed] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [notice, setNotice] = useState("");
@@ -95,26 +94,10 @@ function EventDetailView({ event }: { event: EventRow }) {
   )?.value?.items.filter((item) => item.id !== event.id);
 
   useEffect(() => {
-    let raf = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const y = window.scrollY;
-        setScrollProgress(Math.min(1, Math.max(0, y / 300)));
-        if (heroActionsRef.current) {
-          const rect = heroActionsRef.current.getBoundingClientRect();
-          setCollapsed(rect.bottom < 126);
-        } else {
-          setCollapsed(y > 260);
-        }
-      });
-    };
+    const onScroll = () => setScrolled(window.scrollY > 140);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-    };
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const timing = getEventTiming({
@@ -123,6 +106,7 @@ function EventDetailView({ event }: { event: EventRow }) {
     endDate: event.end_date,
     endTime: event.end_time,
   });
+
   const schedule = formatScheduleLine(event);
   const mapsUrl = buildMapsUrl(
     event.location,
@@ -130,24 +114,30 @@ function EventDetailView({ event }: { event: EventRow }) {
     event.latitude,
     event.longitude,
   );
+
   const organiserName = event.organizer_name || "Event organiser";
   const hostHref = event.organisation_id
-    ? "/organiser-profile/" + event.organisation_id
+    ? `/organiser-profile/${encodeURIComponent(event.organisation_id)}`
     : null;
-  const hasBookingUrl =
-    Boolean(event.booking_url) && /^https?:\/\//i.test(event.booking_url || "");
-  const isEnded = timing.kind === "ended";
+
   const bannerUrl =
     typeof event.cover_image === "string" &&
     /^(https?:\/\/|\/[^/])/i.test(event.cover_image)
       ? event.cover_image
       : null;
 
+  const hasBookingUrl =
+    Boolean(event.booking_url) && /^https?:\/\//i.test(event.booking_url!);
+  const isEnded = timing.kind === "ended";
+  const priceDisplay = event.is_paid
+    ? event.price_minor
+      ? `${event.currency || "RWF"} ${Number(event.price_minor).toLocaleString()}`
+      : "Paid entry"
+    : "Free entry";
+
   async function interact(action: "save" | "like") {
     if (!token) {
-      router.push(
-        "/auth/login?next=" + encodeURIComponent("/event/" + event.id),
-      );
+      router.push("/auth/login?next=" + encodeURIComponent("/event/" + event.id));
       return;
     }
     if (busy) return;
@@ -155,13 +145,13 @@ function EventDetailView({ event }: { event: EventRow }) {
     setNotice("");
     try {
       if (action === "save") {
-        const res = await api<{ saved: boolean }>(
+        const result = await api<{ saved: boolean }>(
           base + "/save",
           isSaved ? "DELETE" : "POST",
         );
-        setSavedHere(res.saved);
+        setSavedHere(result.saved);
         setNotice(
-          res.saved ? "Saved to your events." : "Removed from saved events.",
+          result.saved ? "Saved to your events." : "Removed from saved events.",
         );
       } else {
         const current =
@@ -195,472 +185,539 @@ function EventDetailView({ event }: { event: EventRow }) {
     }
   }
 
-  return (
-    <div className="living-event-page">
-      {/* Full-Screen Living Banner Backdrop (Apple Music / Luma style) */}
-      <div className="living-banner-stage" aria-hidden="true">
-        {bannerUrl ? (
-          <>
-            <img
-              className="living-banner-sharp"
-              src={bannerUrl}
-              alt=""
-              style={{
-                opacity: Math.max(0.18, 1 - scrollProgress * 0.85),
-                transform: `scale(${1 + scrollProgress * 0.06})`,
-              }}
-            />
-            <img
-              className="living-banner-ambient"
-              src={bannerUrl}
-              alt=""
-              style={{
-                opacity: Math.min(1, 0.25 + scrollProgress * 0.75),
-                transform: `scale(${1.1 + scrollProgress * 0.08})`,
-              }}
-            />
-          </>
-        ) : (
-          <div className="living-banner-fallback" />
-        )}
-        <div
-          className="living-banner-veil"
-          style={{
-            opacity: Math.min(1, 0.52 + scrollProgress * 0.42),
-          }}
-        />
-      </div>
+  function renderPrimaryCta(fullWidth = true) {
+    const cls = "ed-primary-cta" + (fullWidth ? " is-full" : "");
+    if (isEnded) {
+      return <span className={cls + " is-ended"}>Event ended</span>;
+    }
+    if (hasBookingUrl) {
+      return (
+        <a
+          className={cls}
+          href={event.booking_url}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <Icon name="ticket" size={18} />
+          Buy tickets
+        </a>
+      );
+    }
+    if (event.is_paid) {
+      return (
+        <Link className={cls} href={"/booking/" + event.id}>
+          <Icon name="ticket" size={18} />
+          Select seats &amp; buy tickets
+        </Link>
+      );
+    }
+    return (
+      <Link className={cls} href={"/booking/" + event.id}>
+        <Icon name="ticket" size={18} />
+        Reserve free pass
+      </Link>
+    );
+  }
 
-      {/* Pinned Top Nav + Scroll-to-Collapse Compact Pill Bar */}
-      <div
-        className={
-          "living-sticky-bar" + (collapsed ? " is-collapsed" : "")
-        }
-      >
-        <div className="living-nav-row">
-          <Link href="/" className="living-glass-back" aria-label="Back to feed">
-            <Icon name="chevronLeft" size={20} />
-          </Link>
+  const ambientStyle = bannerUrl
+    ? ({
+        "--ed-ambient": `url("${encodeURI(bannerUrl).replace(/"/g, "%22")}")`,
+      } as CSSProperties)
+    : undefined;
+
+  return (
+    <div className="ed-page" style={ambientStyle}>
+      {/* Soft top atmospheric tint sampled from the event poster */}
+      {bannerUrl && <div className="ed-ambient-bg" aria-hidden="true" />}
+
+      {/* Focused Top Navigation Bar */}
+      <header className={"ed-topbar" + (scrolled ? " is-scrolled" : "")}>
+        <div className="ed-topbar-inner">
+          <div className="ed-topbar-left">
+            <Link href="/" className="ed-back-pill" aria-label="Back to feed">
+              <Icon name="chevronLeft" size={18} strokeWidth={2.2} />
+              <span>Back</span>
+            </Link>
+            <Link href="/" className="ed-brand-mini" aria-label="Eventis home">
+              <Image src="/media/eventis.png" alt="" width={24} height={24} />
+              <span>Eventis</span>
+            </Link>
+          </div>
+
           <span
-            className="living-sticky-title"
-            style={{ opacity: Math.min(1, Math.max(0, (scrollProgress - 0.45) * 2.2)) }}
+            className={"ed-topbar-title" + (scrolled ? " is-visible" : "")}
           >
             {event.title}
           </span>
-          <button
-            type="button"
-            className="living-glass-back"
-            aria-label="Report event"
-            title="Report event"
-            onClick={() => setReportOpen(true)}
-          >
-            <Icon name="more" size={18} />
-          </button>
-        </div>
 
-        <div
-          className={
-            "living-collapsed-pills" + (collapsed ? " is-visible" : "")
-          }
-          aria-hidden={!collapsed}
-        >
-          {mapsUrl && (
-            <a href={mapsUrl} target="_blank" rel="noreferrer">
-              <Icon name="directions" size={15} />
-              Directions
-            </a>
-          )}
-          <button type="button" onClick={() => void shareEvent()}>
-            <EventisShareIcon size={15} />
-            Share
-          </button>
-          {hostHref ? (
-            <Link href={hostHref}>
-              <Icon name="user" size={15} />
-              Host
-            </Link>
-          ) : (
-            <a href="#event-host-section">
-              <Icon name="user" size={15} />
-              Host
-            </a>
-          )}
-        </div>
-      </div>
-
-      {/* Main Scroll Content Over Living Banner */}
-      <div className="living-event-shell">
-        <header className="living-hero">
-          {bannerUrl && (
-            <div className="living-hero-poster-wrap">
-              <img
-                src={bannerUrl}
-                alt={event.title}
-                className="living-hero-poster"
-              />
-            </div>
-          )}
-
-          <div className="living-hero-meta">
-            <div className="living-status-row">
-              <span
-                className={
-                  "living-status-pill" +
-                  (timing.kind === "live"
-                    ? " is-live"
-                    : timing.kind === "ended"
-                      ? " is-ended"
-                      : "")
-                }
-              >
-                {timing.kind === "live" && <i aria-hidden="true" />}
-                {timing.label}
-              </span>
-              {event.category && (
-                <span className="living-category-pill">{event.category}</span>
-              )}
-            </div>
-
-            <h1>{event.title}</h1>
-
-            <p className="living-hero-sub">
-              {schedule.startDate}
-              {schedule.timeRange ? ` · ${schedule.timeRange}` : ""}
-            </p>
-          </div>
-
-          {/* At-rest: 3 Separate Frosted Glass Circular Buttons */}
-          <div
-            ref={heroActionsRef}
-            className={
-              "living-hero-circles" + (collapsed ? " is-faded" : "")
-            }
-          >
-            {mapsUrl ? (
-              <a
-                href={mapsUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="living-circle-action"
-              >
-                <span className="living-circle-glass">
-                  <Icon name="directions" size={20} />
-                </span>
-                <small>Directions</small>
-              </a>
-            ) : (
-              <span className="living-circle-action is-disabled">
-                <span className="living-circle-glass">
-                  <Icon name="directions" size={20} />
-                </span>
-                <small>Directions</small>
-              </span>
-            )}
-
+          <div className="ed-topbar-actions">
             <button
               type="button"
-              className="living-circle-action"
+              className={"ed-icon-pill" + (isSaved ? " is-saved" : "")}
+              aria-label={isSaved ? "Remove from saved" : "Save event"}
+              aria-pressed={!!isSaved}
+              disabled={busy}
+              onClick={() => interact("save")}
+            >
+              <EventisSaveIcon size={17} saved={!!isSaved} />
+              <span className="ed-pill-label">{isSaved ? "Saved" : "Save"}</span>
+            </button>
+            <button
+              type="button"
+              className="ed-icon-pill"
+              aria-label="Share event"
               onClick={() => void shareEvent()}
             >
-              <span className="living-circle-glass">
-                <EventisShareIcon size={20} />
-              </span>
-              <small>Share</small>
-            </button>
-
-            {hostHref ? (
-              <Link href={hostHref} className="living-circle-action">
-                <span className="living-circle-glass">
-                  <Icon name="user" size={20} />
-                </span>
-                <small>Host</small>
-              </Link>
-            ) : (
-              <a href="#event-host-section" className="living-circle-action">
-                <span className="living-circle-glass">
-                  <Icon name="user" size={20} />
-                </span>
-                <small>Host</small>
-              </a>
-            )}
-          </div>
-
-          {/* Engagement Row: Like · Comment · Impressions ONLY (no duplicate Share/Save) */}
-          <div className="living-engagement-row">
-            <button
-              type="button"
-              className="living-engagement-btn"
-              aria-pressed={!!summary?.liked}
-              disabled={busy}
-              onClick={() => interact("like")}
-            >
-              <Icon name="heart" size={19} />
-              <span>{formatCompactCount(summary?.likeCount)}</span>
+              <EventisShareIcon size={17} />
             </button>
             <button
               type="button"
-              className="living-engagement-btn"
-              aria-expanded={showComments}
-              onClick={() => setShowComments((open) => !open)}
+              className="ed-icon-pill"
+              aria-label="Reviews and reporting"
+              title="Reviews & reporting"
+              onClick={() => setReportOpen(true)}
             >
-              <EventisCommentIcon size={19} />
-              <span>{formatCompactCount(summary?.commentCount)}</span>
+              <Icon name="more" size={18} />
             </button>
-            <span
-              className="living-engagement-stat"
-              aria-label={(event.views_count ?? 0) + " views"}
-            >
-              <EventisImpressionsIcon size={19} />
-              <span>{formatCompactCount(event.views_count)}</span>
-            </span>
           </div>
+        </div>
+      </header>
 
-          {notice && (
-            <p className="living-notice" role="status">
-              {notice}
-            </p>
-          )}
-        </header>
-
-        {/* Open-Canvas Details Section */}
-        <section className="living-section">
-          <h2>Details</h2>
-          <div className="open-detail-list">
-            <div className="open-detail-row">
-              <Icon name="calendar" size={19} />
-              <div>
-                <strong>
-                  {schedule.startDate}
-                  {schedule.endDateFormatted
-                    ? ` – ${schedule.endDateFormatted}`
-                    : ""}
-                </strong>
-                <small>
-                  {schedule.timeRange || "Time TBA"} · {timing.label}
-                </small>
-              </div>
-            </div>
-            <div className="open-detail-row">
-              <Icon name="ticket" size={19} />
-              <div>
-                <strong>
-                  {event.is_paid
-                    ? event.price_minor
-                      ? `${event.currency || "RWF"} ${Number(event.price_minor).toLocaleString()}`
-                      : "Paid entry"
-                    : "Free entry"}
-                </strong>
-                <small>
-                  {isEnded
-                    ? "This event has ended"
-                    : event.is_paid
-                      ? "Tickets available online"
-                      : "Open admission"}
-                </small>
-              </div>
-              <Link href={"/booking/" + event.id} className="open-inline-link">
-                Admission →
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* Single Location Section with Open on map outside top-right + Keyless ArcGIS Map */}
-        {event.location && (
-          <section className="living-section">
-            <div className="living-section-header">
-              <h2>Location</h2>
-              {mapsUrl && (
-                <a
-                  href={mapsUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="open-map-link"
-                >
-                  Open on map
-                  <Icon name="arrow" size={14} />
-                </a>
-              )}
-            </div>
-            <div className="open-detail-row open-location-text">
-              <Icon name="pin" size={19} />
-              <div>
-                <strong>{event.location}</strong>
-                {event.city && <small>{event.city}</small>}
-              </div>
-            </div>
-            <EventLocationMapCard
-              location={event.location}
-              city={event.city}
-              latitude={event.latitude}
-              longitude={event.longitude}
-            />
-          </section>
-        )}
-
-        {/* Host Section */}
-        <section className="living-section" id="event-host-section">
-          <h2>Host</h2>
-          {hostHref ? (
-            <Link href={hostHref} className="living-host-row">
+      {/* Main 2-Column Flagship Event Showcase */}
+      <div className="ed-container">
+        <div className="ed-stage">
+          {/* LEFT STICKY COLUMN: Poster Artwork + Instant Ticket & Action Card */}
+          <aside className="ed-poster-col">
+            <div className="ed-poster-frame">
               <Artwork
-                className="avatar-art living-host-avatar"
-                src={event.organizer_avatar_url}
-                initial={organiserName[0]}
-                icon="user"
+                className="ed-poster-art"
+                src={bannerUrl}
+                alt={event.title}
+                priority
+                icon="calendar"
               />
-              <div className="living-host-copy">
-                <strong>{organiserName}</strong>
-                <small>View host profile & upcoming events</small>
-              </div>
-              <Icon name="arrow" size={17} />
-            </Link>
-          ) : (
-            <div className="living-host-row">
-              <Artwork
-                className="avatar-art living-host-avatar"
-                src={event.organizer_avatar_url}
-                initial={organiserName[0]}
-                icon="user"
-              />
-              <div className="living-host-copy">
-                <strong>{organiserName}</strong>
-                <small>Eventis organiser</small>
-              </div>
             </div>
-          )}
-        </section>
 
-        {/* About Event Section */}
-        {event.description && (
-          <section className="living-section">
-            <h2>About event</h2>
-            <p className="living-about-text">{event.description}</p>
-          </section>
-        )}
-
-        {/* Before You Go Section */}
-        <section className="living-section">
-          <h2>Before you go</h2>
-          <div className="open-detail-list">
-            <div className="open-detail-row">
-              <Icon name="clock" size={18} />
-              <div>
-                <strong>Arrive on time</strong>
-                <small>
-                  {event.time
-                    ? `Starts at ${event.time.slice(0, 5)}${event.end_time ? ` · Ends around ${event.end_time.slice(0, 5)}` : ""}`
-                    : "Check event schedule for arrival guidance."}
-                </small>
-              </div>
-            </div>
-            <div className="open-detail-row">
-              <Icon name="shield" size={18} />
-              <div>
-                <strong>Entry & verification</strong>
-                <small>
-                  {event.is_paid
-                    ? "Keep your ticket confirmation ready at the entrance."
-                    : "Free entry — save this event to stay updated on any changes."}
-                </small>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Inline Comments Drawer/Section */}
-        {showComments && (
-          <section className="living-section">
-            <h2>Comments</h2>
-            <div className="living-comments-list">
-              <Result<List<Comment>> path={base + "/comments"} version={version}>
-                {(r) =>
-                  r.items.length ? (
-                    r.items.map((c) => (
-                      <div className="living-comment-item" key={c.id}>
-                        <Artwork
-                          className="avatar-art living-comment-avatar"
-                          src={c.user.avatarUrl}
-                          initial={
-                            (c.user.displayName || c.user.username || "U")[0]
-                          }
-                          icon="user"
-                        />
-                        <div>
-                          <strong>
-                            {c.user.username || c.user.displayName || "Member"}
-                          </strong>
-                          <p>{c.body}</p>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <p className="web-muted">No comments yet. Start the conversation.</p>
-                  )
-                }
-              </Result>
-              {token ? (
-                <ActionForm
-                  label="Post comment"
-                  reset
-                  submit={async (f) => {
-                    await api(base + "/comments", "POST", {
-                      body: f.get("body"),
-                    });
-                    update((v) => v + 1);
-                  }}
-                >
-                  <Field name="body" label="Add a comment" />
-                </ActionForm>
-              ) : (
-                <Link
-                  className="open-inline-link"
-                  href={
-                    "/auth/login?next=" +
-                    encodeURIComponent("/event/" + event.id)
+            <div className="ed-ticket-card">
+              <div className="ed-ticket-head">
+                <div>
+                  <small className="ed-ticket-label">Admission</small>
+                  <strong className="ed-ticket-price">{priceDisplay}</strong>
+                </div>
+                <span
+                  className={
+                    "ed-status-badge" +
+                    (timing.kind === "live"
+                      ? " is-live"
+                      : timing.kind === "ended"
+                        ? " is-ended"
+                        : "")
                   }
                 >
-                  Sign in to comment →
-                </Link>
+                  {timing.kind === "live" && <i aria-hidden="true" />}
+                  {timing.label}
+                </span>
+              </div>
+
+              {renderPrimaryCta(true)}
+
+              <div className="ed-quick-actions">
+                <button
+                  type="button"
+                  className={"ed-quick-btn" + (isSaved ? " is-saved" : "")}
+                  aria-pressed={!!isSaved}
+                  disabled={busy}
+                  onClick={() => interact("save")}
+                >
+                  <EventisSaveIcon size={16} saved={!!isSaved} />
+                  <span>{isSaved ? "Saved" : "Save"}</span>
+                </button>
+                <button
+                  type="button"
+                  className="ed-quick-btn"
+                  onClick={() => void shareEvent()}
+                >
+                  <EventisShareIcon size={16} />
+                  <span>Share</span>
+                </button>
+                {mapsUrl && (
+                  <a
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="ed-quick-btn"
+                  >
+                    <Icon name="directions" size={16} />
+                    <span>Directions</span>
+                  </a>
+                )}
+              </div>
+
+              <div className="ed-ticket-stats">
+                <button
+                  type="button"
+                  className={
+                    "ed-stat-btn" + (summary?.liked ? " is-liked" : "")
+                  }
+                  aria-pressed={!!summary?.liked}
+                  disabled={busy}
+                  onClick={() => interact("like")}
+                >
+                  <Icon
+                    name="heart"
+                    size={17}
+                    filled={!!summary?.liked}
+                    strokeWidth={summary?.liked ? 2 : 1.8}
+                  />
+                  <span>{formatCompactCount(summary?.likeCount)} likes</span>
+                </button>
+                <button
+                  type="button"
+                  className="ed-stat-btn"
+                  aria-expanded={showComments}
+                  onClick={() => {
+                    setShowComments(true);
+                    document
+                      .getElementById("ed-comments-section")
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                >
+                  <EventisCommentIcon size={17} />
+                  <span>{formatCompactCount(summary?.commentCount)}</span>
+                </button>
+                <span
+                  className="ed-stat-pill"
+                  aria-label={(event.views_count ?? 0) + " views"}
+                >
+                  <EventisImpressionsIcon size={17} />
+                  <span>{formatCompactCount(event.views_count)} views</span>
+                </span>
+              </div>
+
+              {notice && (
+                <p className="ed-notice" role="status">
+                  {notice}
+                </p>
               )}
             </div>
-          </section>
-        )}
+          </aside>
 
-        {/* More Events — 176×228 Full-Bleed Portrait Cards */}
+          {/* RIGHT EDITORIAL COLUMN: Hero, Key Facts, Description, Map, Host & Discussion */}
+          <div className="ed-info-col">
+            <div className="ed-hero-block">
+              <div className="ed-hero-badges">
+                {event.category && (
+                  <span className="ed-category-pill">{event.category}</span>
+                )}
+                <span
+                  className={
+                    "ed-status-badge" +
+                    (timing.kind === "live"
+                      ? " is-live"
+                      : timing.kind === "ended"
+                        ? " is-ended"
+                        : "")
+                  }
+                >
+                  {timing.kind === "live" && <i aria-hidden="true" />}
+                  {timing.label}
+                </span>
+              </div>
+
+              <h1 className="ed-title">{event.title}</h1>
+
+              {hostHref ? (
+                <Link href={hostHref} className="ed-hosted-by">
+                  <Artwork
+                    className="avatar-art ed-hosted-avatar"
+                    src={event.organizer_avatar_url}
+                    initial={organiserName[0]}
+                    icon="user"
+                  />
+                  <span>
+                    Hosted by <strong>{organiserName}</strong>
+                  </span>
+                </Link>
+              ) : (
+                <div className="ed-hosted-by">
+                  <Artwork
+                    className="avatar-art ed-hosted-avatar"
+                    src={event.organizer_avatar_url}
+                    initial={organiserName[0]}
+                    icon="user"
+                  />
+                  <span>
+                    Hosted by <strong>{organiserName}</strong>
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Key Facts Cards: Schedule & Venue */}
+            <div className="ed-facts-grid">
+              <div className="ed-fact-card">
+                <span className="ed-fact-icon" aria-hidden="true">
+                  <Icon name="calendar" size={20} />
+                </span>
+                <div className="ed-fact-copy">
+                  <small>Date &amp; time</small>
+                  <strong>
+                    {schedule.startDate}
+                    {schedule.endDateFormatted
+                      ? ` – ${schedule.endDateFormatted}`
+                      : ""}
+                  </strong>
+                  <span>{schedule.timeRange || "Time TBA"}</span>
+                </div>
+              </div>
+
+              {event.location && (
+                <div className="ed-fact-card">
+                  <span className="ed-fact-icon" aria-hidden="true">
+                    <Icon name="pin" size={20} />
+                  </span>
+                  <div className="ed-fact-copy">
+                    <small>Venue</small>
+                    <strong>{event.location}</strong>
+                    <span>
+                      {event.city || "Rwanda"}
+                      {mapsUrl && (
+                        <>
+                          {" · "}
+                          <a
+                            href={mapsUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="ed-inline-accent"
+                          >
+                            Directions ↗
+                          </a>
+                        </>
+                      )}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* About Event */}
+            {event.description && (
+              <section className="ed-section">
+                <h2>About this event</h2>
+                <p className="ed-about-text">{event.description}</p>
+              </section>
+            )}
+
+            {/* Location & Map */}
+            {event.location && (
+              <section className="ed-section">
+                <div className="ed-section-head">
+                  <h2>Location</h2>
+                  {mapsUrl && (
+                    <a
+                      href={mapsUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="ed-section-link"
+                    >
+                      Open in Maps
+                      <Icon name="arrow" size={14} />
+                    </a>
+                  )}
+                </div>
+                <EventLocationMapCard
+                  location={event.location}
+                  city={event.city}
+                  latitude={event.latitude}
+                  longitude={event.longitude}
+                />
+              </section>
+            )}
+
+            {/* Host Card */}
+            <section className="ed-section" id="event-host-section">
+              <h2>Organised by</h2>
+              {hostHref ? (
+                <Link href={hostHref} className="ed-host-card">
+                  <Artwork
+                    className="avatar-art ed-host-card-avatar"
+                    src={event.organizer_avatar_url}
+                    initial={organiserName[0]}
+                    icon="user"
+                  />
+                  <div className="ed-host-card-copy">
+                    <strong>{organiserName}</strong>
+                    <small>View host profile &amp; upcoming events</small>
+                  </div>
+                  <span className="ed-host-cta">View profile</span>
+                </Link>
+              ) : (
+                <div className="ed-host-card">
+                  <Artwork
+                    className="avatar-art ed-host-card-avatar"
+                    src={event.organizer_avatar_url}
+                    initial={organiserName[0]}
+                    icon="user"
+                  />
+                  <div className="ed-host-card-copy">
+                    <strong>{organiserName}</strong>
+                    <small>Verified Eventis organiser</small>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* Good to Know */}
+            <section className="ed-section">
+              <h2>Good to know</h2>
+              <div className="ed-guidance-grid">
+                <div className="ed-guidance-card">
+                  <Icon name="clock" size={18} />
+                  <div>
+                    <strong>Arrival schedule</strong>
+                    <small>
+                      {event.time
+                        ? `Starts at ${event.time.slice(0, 5)}${event.end_time ? ` · Ends around ${event.end_time.slice(0, 5)}` : ""}`
+                        : "Check event schedule for arrival guidance."}
+                    </small>
+                  </div>
+                </div>
+                <div className="ed-guidance-card">
+                  <Icon name="shield" size={18} />
+                  <div>
+                    <strong>Entry &amp; verification</strong>
+                    <small>
+                      {event.is_paid
+                        ? "Keep your QR ticket confirmation ready at check-in."
+                        : "Free entry — save this event for live updates."}
+                    </small>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Comments & Discussion */}
+            <section className="ed-section" id="ed-comments-section">
+              <div className="ed-section-head">
+                <h2>
+                  Discussion{" "}
+                  {summary?.commentCount
+                    ? `(${formatCompactCount(summary.commentCount)})`
+                    : ""}
+                </h2>
+                <button
+                  type="button"
+                  className="ed-toggle-comments"
+                  onClick={() => setShowComments((open) => !open)}
+                >
+                  {showComments ? "Hide" : "Show comments"}
+                </button>
+              </div>
+              {showComments && (
+                <div className="living-comments-list ed-comments-wrap">
+                  <Result<List<Comment>>
+                    path={base + "/comments"}
+                    version={version}
+                  >
+                    {(r) =>
+                      r.items.length ? (
+                        r.items.map((c) => (
+                          <div className="living-comment-item" key={c.id}>
+                            <Artwork
+                              className="avatar-art living-comment-avatar"
+                              src={c.user.avatarUrl}
+                              initial={
+                                (c.user.displayName || c.user.username || "U")[0]
+                              }
+                              icon="user"
+                            />
+                            <div>
+                              <strong>
+                                {c.user.username ||
+                                  c.user.displayName ||
+                                  "Member"}
+                              </strong>
+                              <p>{c.body}</p>
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="web-muted">
+                          No comments yet. Start the conversation.
+                        </p>
+                      )
+                    }
+                  </Result>
+                  {token ? (
+                    <ActionForm
+                      label="Post comment"
+                      reset
+                      submit={async (f) => {
+                        await api(base + "/comments", "POST", {
+                          body: f.get("body"),
+                        });
+                        update((v) => v + 1);
+                      }}
+                    >
+                      <Field name="body" label="Add a comment" />
+                    </ActionForm>
+                  ) : (
+                    <Link
+                      className="ed-inline-accent"
+                      href={
+                        "/auth/login?next=" +
+                        encodeURIComponent("/event/" + event.id)
+                      }
+                    >
+                      Sign in to comment →
+                    </Link>
+                  )}
+                </div>
+              )}
+            </section>
+          </div>
+        </div>
+
+        {/* Full-Width Related Events Shelf */}
         {moreEvents && moreEvents.length > 0 && (
-          <section className="living-section living-more-section">
-            <div className="living-section-header">
-              <h2>More events</h2>
-              <Link href="/search" className="open-map-link">
+          <section className="ed-more-section">
+            <div className="ed-section-head">
+              <h2>More events you might like</h2>
+              <Link href="/search" className="ed-section-link">
                 Explore all
                 <Icon name="arrow" size={14} />
               </Link>
             </div>
-            <div className="more-events-rail">
-              {moreEvents.slice(0, 8).map((item) => (
+            <div className="ed-more-grid">
+              {moreEvents.slice(0, 4).map((item) => (
                 <Link
                   key={item.id}
                   href={"/event/" + encodeURIComponent(item.id)}
-                  className="more-event-portrait"
+                  className="ed-more-card"
                 >
-                  <Artwork
-                    className="more-event-portrait-img"
-                    src={item.cover_image}
-                    alt={item.title}
-                    icon="calendar"
-                  />
-                  <div className="more-event-portrait-scrim" />
-                  <div className="more-event-portrait-copy">
-                    {item.start_date && (
-                      <small>
-                        {parseDate(item.start_date).toLocaleDateString("en", {
-                          month: "short",
-                          day: "numeric",
-                        })}
-                      </small>
-                    )}
+                  <div className="ed-more-poster-wrap">
+                    <Artwork
+                      className="ed-more-poster"
+                      src={item.cover_image}
+                      alt={item.title}
+                      icon="calendar"
+                    />
+                  </div>
+                  <div className="ed-more-copy">
+                    <small>
+                      {[
+                        item.start_date &&
+                          parseDate(item.start_date).toLocaleDateString("en", {
+                            month: "short",
+                            day: "numeric",
+                          }),
+                        item.category,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </small>
                     <strong>{item.title}</strong>
+                    {item.location && <span>{item.location}</span>}
                   </div>
                 </Link>
               ))}
@@ -669,55 +726,16 @@ function EventDetailView({ event }: { event: EventRow }) {
         )}
       </div>
 
-      {/* Bottom Action Bar: Two Separate Frosted Floating Pills */}
-      <div className="living-bottom-veil">
-        <div className="living-bottom-pills">
-          <button
-            type="button"
-            className={
-              "living-save-pill" + (isSaved ? " is-saved" : "")
-            }
-            aria-pressed={!!isSaved}
-            disabled={busy}
-            onClick={() => interact("save")}
-          >
-            <EventisSaveIcon size={19} saved={!!isSaved} />
-            <span>{isSaved ? "Saved" : "Save"}</span>
-          </button>
-
-          {isEnded ? (
-            <span className="living-primary-pill is-ended">Event ended</span>
-          ) : hasBookingUrl ? (
-            <a
-              className="living-primary-pill"
-              href={event.booking_url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <Icon name="ticket" size={18} />
-              Buy tickets
-            </a>
-          ) : event.is_paid ? (
-            <Link
-              className="living-primary-pill"
-              href={"/booking/" + event.id}
-            >
-              <Icon name="ticket" size={18} />
-              Select seats & buy tickets
-            </Link>
-          ) : (
-            <Link
-              className="living-primary-pill"
-              href={"/booking/" + event.id}
-            >
-              <Icon name="ticket" size={18} />
-              Reserve free pass
-            </Link>
-          )}
+      {/* Mobile-Only Sticky Bottom Conversion Bar */}
+      <div className="ed-mobile-bar">
+        <div className="ed-mobile-bar-price">
+          <small>Admission</small>
+          <strong>{priceDisplay}</strong>
         </div>
+        {renderPrimaryCta(false)}
       </div>
 
-      {/* Frosted Glass Reviews & Reporting Sheet */}
+      {/* Reviews & Reporting Modal */}
       <ChatDialog
         title="Reviews & reporting"
         open={reportOpen}

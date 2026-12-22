@@ -1,13 +1,12 @@
 "use client";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { getEventTiming } from "../lib/event-timing";
-import { advertisements } from "../lib/advertisements";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Stories } from "./stories";
 import { Artwork, EmptyState, PageIntro } from "./presentation";
 import {
+  CategoryIcon,
   EventisCommentIcon,
   EventisImpressionsIcon,
   EventisSaveIcon,
@@ -16,6 +15,7 @@ import {
   type IconName,
 } from "./icons";
 import { ChatPopover } from "./chat-controls";
+import { HomeRightRail } from "./home-rail";
 import { api } from "./api";
 import { ActionForm, Field, Member, Result, useData, useToken } from "./ui";
 
@@ -149,12 +149,10 @@ function HomeGreetingHeader() {
         app.application.status !== "REJECTED" &&
         app.application.status !== "CANCELLED",
     ) ||
-    Boolean(
-      me?.roles?.some((r) => /organis|organiz|host|admin/i.test(r)),
-    );
+    Boolean(me?.roles?.some((r) => /organis|organiz|host|admin/i.test(r)));
   const firstName = capitalizeFirst(me?.displayName);
   return (
-    <header className="home-greeting-bar">
+    <header className="home-greeting-bar x-home-greeting">
       <Link href="/profile" className="home-greeting-identity">
         <Artwork
           className="avatar-art home-greeting-avatar"
@@ -296,7 +294,18 @@ function Card({
           </Link>
         </header>
       )}
-      <div className="event-visual">
+      <div
+        className="event-visual"
+        style={
+          feed &&
+          event.cover_image &&
+          /^(https?:\/\/|\/[^/])/i.test(event.cover_image)
+            ? ({
+                "--poster-ambient": `url("${encodeURI(event.cover_image).replace(/"/g, "%22")}")`,
+              } as React.CSSProperties)
+            : undefined
+        }
+      >
         <Link
           href={
             full && event.cover_image && /^https?:\/\//i.test(event.cover_image)
@@ -731,6 +740,96 @@ function Card({
   );
 }
 export { EventDetail } from "./event-detail";
+function CategoryTabs({
+  category,
+  href,
+}: {
+  category: string;
+  href: (cat: string, p: number) => string;
+}) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: true });
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const sync = () => {
+      const left = el.scrollLeft > 6;
+      const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 6;
+      setEdges((prev) =>
+        prev.left === left && prev.right === right ? prev : { left, right },
+      );
+    };
+    const raf = window.requestAnimationFrame(sync);
+    el.addEventListener("scroll", sync, { passive: true });
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      el.removeEventListener("scroll", sync);
+      ro.disconnect();
+    };
+  }, []);
+
+  function scrollBy(delta: number) {
+    scrollerRef.current?.scrollBy({ left: delta, behavior: "smooth" });
+  }
+
+  return (
+    <div
+      className={
+        "x-feed-tabs-shell" +
+        (edges.left ? " has-left" : "") +
+        (edges.right ? " has-right" : "")
+      }
+    >
+      {edges.left && (
+        <button
+          type="button"
+          className="x-tabs-scroll-btn is-left"
+          aria-label="Scroll categories left"
+          onClick={() => scrollBy(-220)}
+        >
+          <Icon name="chevronLeft" size={16} strokeWidth={2.2} />
+        </button>
+      )}
+      <nav
+        ref={scrollerRef}
+        className="x-feed-tabs"
+        aria-label="Event categories"
+      >
+        {categories.map((c) => {
+          const active = category === c;
+          return (
+            <Link
+              key={c}
+              href={href(c, 1)}
+              className={"x-feed-tab" + (active ? " is-active" : "")}
+              aria-current={active ? "true" : undefined}
+            >
+              <span className="x-cat-icon-chip" aria-hidden="true">
+                <CategoryIcon category={c} active={active} size={20} />
+              </span>
+              <span>{c}</span>
+              {active && <i className="x-tab-indicator" aria-hidden="true" />}
+            </Link>
+          );
+        })}
+      </nav>
+      {edges.right && (
+        <button
+          type="button"
+          className="x-tabs-scroll-btn is-right"
+          aria-label="Scroll categories right"
+          onClick={() => scrollBy(220)}
+        >
+          <Icon name="chevronLeft" size={16} strokeWidth={2.2} />
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function Feed({
   category = "All",
   query = "",
@@ -795,61 +894,144 @@ export function Feed({
       ))}
     </nav>
   );
-  return (
-    <div className={search ? "search-feed" : "home-feed"}>
-      {search && (
-        <>
-          <PageIntro title="Search events">{searchForm}</PageIntro>
-          {filters}
-        </>
-      )}
-      <div className="web-columns">
-        <div className="feed-primary">
-          {search ? (
-            <h2 className="section-heading">
-              {query ? "Results for “" + query + "”" : "All events"}
-            </h2>
-          ) : (
-            <>
-              <h1 className="sr-only">Event feed</h1>
-              <HomeGreetingHeader />
+  if (!search) {
+    return (
+      <div className="home-feed x-home-layout">
+        <div className="x-feed-column">
+          <h1 className="sr-only">Event feed</h1>
+
+          {/* Mobile-only greeting header (desktop already shows user & Studio in sidebars) */}
+          <HomeGreetingHeader />
+
+          {/* Stories Strip (shown for signed-in members; guests land straight on categories & events) */}
+          {token && (
+            <div className="x-stories-bar">
               <Stories />
-              <div className="feed-discovery">
-                {searchForm}
-                {filters}
-              </div>
-            </>
+            </div>
           )}
+
+          {/* Sticky Stacked-Icon Category Bar */}
+          <CategoryTabs category={category} href={href} />
+
+          {/* Compact Search Bar on Mobile / Tablet when Right Rail is hidden */}
+          <div className="x-inline-mobile-search">{searchForm}</div>
+
           <Result<List<EventRow>> path={"/events?" + params}>
             {(r) => (
               <>
-                <div className={"event-grid" + (search ? "" : " feed-stream")}>
+                <div className="event-grid feed-stream x-eventis-feed-stream">
                   {r.items.map((e, index) => (
                     <Card
                       key={e.id + (token ? ":member" : ":guest")}
                       event={e}
-                      feed={!search}
+                      feed
                       priority={index === 0}
                       initiallySaved={savedIds.has(e.id)}
                     />
                   ))}
                 </div>
                 {!r.items.length && (
-                  category === "All" && !query ? (
-                    <EmptyState
-                      icon="calendar"
-                      title="Great experiences are on the way"
-                      text="No live events just yet — exciting concerts, hangouts, and moments are being curated for you. Check back soon!"
-                    />
-                  ) : (
-                    <EmptyState
-                      icon="search"
-                      title="No matching events just yet"
-                      text="Nothing matches this filter right now — feel free to explore all upcoming experiences."
+                  <div className="x-feed-empty-wrap">
+                    {category === "All" && !query ? (
+                      <EmptyState
+                        icon="calendar"
+                        title="Great experiences are on the way"
+                        text="No live events just yet — exciting concerts, hangouts, and moments are being curated for you. Check back soon!"
+                      />
+                    ) : (
+                      <EmptyState
+                        icon="search"
+                        title="No matching events just yet"
+                        text="Nothing matches this filter right now — feel free to explore all upcoming experiences."
+                      >
+                        <Link href="/">Explore all events</Link>
+                      </EmptyState>
+                    )}
+                  </div>
+                )}
+                {(page > 1 || page * r.limit < r.total) && (
+                  <nav
+                    className="web-actions feed-pagination x-feed-pagination"
+                    aria-label="Feed pages"
+                  >
+                    {page > 1 && (
+                      <Link
+                        className="web-button"
+                        href={href(category, page - 1)}
+                      >
+                        Previous events
+                      </Link>
+                    )}
+                    {page * r.limit < r.total && (
+                      <Link
+                        className="web-button"
+                        href={href(category, page + 1)}
+                      >
+                        More events →
+                      </Link>
+                    )}
+                  </nav>
+                )}
+                {r.items.length > 0 && page * r.limit >= r.total && (
+                  <footer className="feed-end-footer x-feed-end-footer">
+                    <div className="feed-end-hairline" aria-hidden="true">
+                      <span />
+                      <i />
+                      <span />
+                    </div>
+                    <button
+                      type="button"
+                      className="back-to-top-pill"
+                      onClick={() =>
+                        window.scrollTo({ top: 0, behavior: "smooth" })
+                      }
                     >
-                      <Link href={search ? "/search" : "/"}>Explore all events</Link>
-                    </EmptyState>
-                  )
+                      <Icon name="arrowUp" size={14} />
+                      Back to top
+                    </button>
+                  </footer>
+                )}
+              </>
+            )}
+          </Result>
+        </div>
+
+        <HomeRightRail initialQuery={query} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="search-feed">
+      <PageIntro title="Search events">{searchForm}</PageIntro>
+      {filters}
+      <div className="web-columns">
+        <div className="feed-primary">
+          <h2 className="section-heading">
+            {query ? "Results for “" + query + "”" : "All events"}
+          </h2>
+          <Result<List<EventRow>> path={"/events?" + params}>
+            {(r) => (
+              <>
+                <div className="event-grid">
+                  {r.items.map((e, index) => (
+                    <Card
+                      key={e.id + (token ? ":member" : ":guest")}
+                      event={e}
+                      feed={false}
+                      priority={index === 0}
+                      initiallySaved={savedIds.has(e.id)}
+                    />
+                  ))}
+                </div>
+                {!r.items.length && (
+                  <EmptyState
+                    icon="search"
+                    title="No matching events just yet"
+                    text="Nothing matches this filter right now — feel free to explore all upcoming experiences."
+                  >
+                    <Link href="/search">Explore all events</Link>
+                  </EmptyState>
                 )}
                 <nav
                   className="web-actions feed-pagination"
@@ -872,53 +1054,10 @@ export function Feed({
                     </Link>
                   )}
                 </nav>
-                {!search && r.items.length > 0 && page * r.limit >= r.total && (
-                  <footer className="feed-end-footer">
-                    <div className="feed-end-hairline" aria-hidden="true">
-                      <span />
-                      <i />
-                      <span />
-                    </div>
-                    <button
-                      type="button"
-                      className="back-to-top-pill"
-                      onClick={() =>
-                        window.scrollTo({ top: 0, behavior: "smooth" })
-                      }
-                    >
-                      <Icon name="arrowUp" size={14} />
-                      Back to top
-                    </button>
-                  </footer>
-                )}
               </>
             )}
           </Result>
         </div>
-        {!search && (
-          <aside className="feed-advertisements" aria-label="Featured offers">
-            {advertisements.map((ad) => (
-              <Link
-                className="feed-ad-card"
-                href={"/advertisements/" + ad.slug}
-                key={ad.slug}
-              >
-                <div className="feed-ad-image">
-                  <Image src={ad.image} alt={ad.imageAlt} fill sizes="230px" />
-                  <span className="feed-ad-badge">{ad.badge}</span>
-                  <span className="feed-ad-offer">{ad.offer}</span>
-                </div>
-                <div className="feed-ad-copy">
-                  <h2>{ad.title}</h2>
-                  <p>{ad.description}</p>
-                </div>
-                <span className="feed-ad-action">
-                  {ad.action}
-                </span>
-              </Link>
-            ))}
-          </aside>
-        )}
       </div>
     </div>
   );

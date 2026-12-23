@@ -6220,8 +6220,6 @@ a.ed-host-card:hover .ed-host-cta {
   justify-content: space-between;
 }
 
-@media (min-width: 901px) {
-
 @media (max-width: 940px) {
   .advertisement-detail-page {
     width: min(100%, 620px);

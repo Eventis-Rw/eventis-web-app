@@ -22,9 +22,8 @@ export interface LegalDocument {
   sections: LegalSection[];
 }
 
-export const LEGAL_IS_DRAFT = true;
-export const LEGAL_DRAFT_NOTICE =
-  "Draft, pending legal review. This text may change before it becomes final.";
+export const LEGAL_IS_DRAFT = false;
+export const LEGAL_DRAFT_NOTICE = "";
 
 export type LegalContentKey = "terms" | "privacy" | "cookies" | "refunds" | "guidelines" | "organiser" | "findloveTerms" | "findloveGuidelines" | "findlovePrivacy";
 
@@ -35,11 +34,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
     "preamble": [
       {
         "type": "p",
-        "text": "**Effective date:** [to be confirmed]\n**Last updated:** [to be confirmed]"
-      },
-      {
-        "type": "p",
-        "text": "**Operator:** Travelis Rwanda Ltd, a company registered in Rwanda on 15 June 2026, with its registered address at Ibuhoro, Nyagatovu, Kimironko, Gasabo, Kigali, Rwanda (the \"Company\", \"Eventis\", \"we\", \"us\" or \"our\"). Eventis is available at https://eventis.today and through the Eventis mobile apps."
+        "text": "This policy applies to Eventis (\"Eventis\", \"we\", \"us\", or \"our\"), available on eventis.today and through the Eventis mobile apps."
       }
     ],
     "sections": [
@@ -73,7 +68,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
           },
           {
             "type": "p",
-            "text": "FindLove, the dating feature in Eventis, is strictly for adults. You must be at least 18 years old to use FindLove, and we check your age before your FindLove profile goes live."
+            "text": "Find Love, the dating feature in Eventis, is strictly for adults. You must be at least 18 years old to use Find Love, and we check your age before your Find Love profile goes live."
           }
         ]
       },
@@ -82,7 +77,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "Eventis provides tools for discovering and promoting events; publishing event listings; booking and, where available, paying for tickets; communicating with other users; posting content; using FindLove; and displaying advertising. Features may vary by country, device, account type or release."
+            "text": "Eventis provides tools for discovering and promoting events; publishing event listings; booking and, where available, paying for tickets; communicating with other users; posting content; using Find Love; and displaying advertising. Features may vary by country, device, account type or release."
           },
           {
             "type": "p",
@@ -162,11 +157,11 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         ]
       },
       {
-        "heading": "8. Messaging, calls and FindLove",
+        "heading": "8. Messaging, calls and Find Love",
         "blocks": [
           {
             "type": "p",
-            "text": "Users must communicate lawfully and respectfully. Do not harass, threaten, stalk, impersonate, sexually exploit, blackmail, scam, or send unwanted sexual content. Do not use FindLove to misrepresent identity, pressure others, solicit money fraudulently, or bypass a block. A match, message, call or profile does not constitute verification of a person's identity or safety."
+            "text": "Users must communicate lawfully and respectfully. Do not harass, threaten, stalk, impersonate, sexually exploit, blackmail, scam, or send unwanted sexual content. Do not use Find Love to misrepresent identity, pressure others, solicit money fraudulently, or bypass a block. A match, message, call or profile does not constitute verification of a person's identity or safety."
           },
           {
             "type": "p",
@@ -266,20 +261,16 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
           },
           {
             "type": "p",
-            "text": "Please raise any dispute with us first at support@eventis.today so we can try to resolve it informally. These Terms are governed by the laws of the Republic of Rwanda. If a dispute is not resolved informally, it may be referred to the competent courts of Kigali, Rwanda. This does not remove any mandatory consumer right or dispute route available to you under applicable law."
+            "text": "Please raise any dispute with us first at info@eventis.today so we can try to resolve it informally. These Terms are governed by applicable law in the jurisdiction where Eventis operates. If a dispute is not resolved informally, it may be referred to a court of competent jurisdiction. This does not remove any mandatory consumer right or dispute route available to you under applicable law."
           }
         ]
       },
       {
-        "heading": "17. Changes and contact",
+        "heading": "17. Changes",
         "blocks": [
           {
             "type": "p",
-            "text": "We may update these Terms and will provide notice of material changes where required. If a change requires your consent, we will ask for it. The effective date appears at the top of the current version."
-          },
-          {
-            "type": "p",
-            "text": "**Operator:** Travelis Rwanda Ltd\n**Address:** Ibuhoro, Nyagatovu, Kimironko, Gasabo, Kigali, Rwanda\n**Support:** support@eventis.today\n**Legal notices:** legal@eventis.today\n**Website:** https://eventis.today"
+            "text": "We may update these Terms and will provide notice of material changes where required. If a change requires your consent, we will ask for it."
           }
         ]
       }
@@ -291,11 +282,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
     "preamble": [
       {
         "type": "p",
-        "text": "**Effective date:** [to be confirmed]\n**Last updated:** [to be confirmed]"
-      },
-      {
-        "type": "p",
-        "text": "**Operator:** Travelis Rwanda Ltd, a company registered in Rwanda on 15 June 2026, with its registered address at Ibuhoro, Nyagatovu, Kimironko, Gasabo, Kigali, Rwanda (the \"Company\", \"Eventis\", \"we\", \"us\" or \"our\"). Eventis is available at https://eventis.today and through the Eventis mobile apps."
+        "text": "This policy applies to Eventis (\"Eventis\", \"we\", \"us\", or \"our\"), available on eventis.today and through the Eventis mobile apps."
       }
     ],
     "sections": [
@@ -321,11 +308,11 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "This Privacy Policy explains how Eventis collects, uses, stores, discloses and protects information when you use our website, mobile applications and related services. Eventis helps people discover events, book or pay for attendance, communicate with others, publish content, connect socially or romantically through FindLove, and enables organisers and advertisers to promote events or services."
+            "text": "This Privacy Policy explains how Eventis collects, uses, stores, discloses and protects information when you use our website, mobile applications and related services. Eventis helps people discover events, book or pay for attendance, communicate with others, publish content, connect socially or romantically through Find Love, and enables organisers and advertisers to promote events or services."
           },
           {
             "type": "p",
-            "text": "Travelis Rwanda Ltd is the operator of Eventis and the data controller for the personal data it determines how and why to process."
+            "text": "Eventis is the data controller for the personal data it determines how and why to process across its website, mobile applications and related services."
           }
         ]
       },
@@ -334,7 +321,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "This policy applies to attendees, account holders, event organisers, advertisers, creators, people using messaging or calling features, and people using FindLove. It also applies to information received from service providers or other permitted sources. Third-party websites, payment services and other external platforms may have separate privacy policies."
+            "text": "This policy applies to attendees, account holders, event organisers, advertisers, creators, people using messaging or calling features, and people using Find Love. It also applies to information received from service providers or other permitted sources. Third-party websites, payment services and other external platforms may have separate privacy policies."
           }
         ]
       },
@@ -387,11 +374,11 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
           },
           {
             "type": "subheading",
-            "text": "3.5 FindLove information"
+            "text": "3.5 Find Love information"
           },
           {
             "type": "p",
-            "text": "If you use FindLove, we may process your profile, photos, preferences, interests, visibility settings, likes, matches, messages and blocking/reporting choices. Information shared in a public profile is visible to the audience described in the feature. Private mode limits discovery according to the settings shown, but it cannot prevent a recipient from taking screenshots, copying information, or sharing it outside the app."
+            "text": "If you use Find Love, we may process your profile, photos, preferences, interests, visibility settings, likes, matches, messages and blocking/reporting choices. Information shared in a public profile is visible to the audience described in the feature. Private mode limits discovery according to the settings shown, but it cannot prevent a recipient from taking screenshots, copying information, or sharing it outside the app."
           },
           {
             "type": "subheading",
@@ -423,7 +410,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
             "items": [
               "Create and manage accounts, authenticate users and provide platform features.",
               "List, search, promote and recommend events; manage bookings, tickets, check-ins, payments, refunds, payouts and organiser commissions.",
-              "Deliver messaging, invitations, voice/video calling, social posting, and FindLove features according to user settings.",
+              "Deliver messaging, invitations, voice/video calling, social posting, and Find Love features according to user settings.",
               "Verify organisers and, where justified, users; detect fake events, fraud, impersonation, abuse, payment disputes and security threats.",
               "Respond to support requests, investigate reports, enforce policies and protect users and the platform.",
               "Provide advertising, measure campaign performance, limit invalid traffic and personalise content or advertisements where permitted and subject to required choices.",
@@ -491,7 +478,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "Information may be processed in Rwanda or other countries where our providers operate. Before transferring personal data internationally, we will assess and apply the safeguards required by applicable law, including contractual, organisational or other legally recognised measures where appropriate."
+            "text": "Information may be processed in countries where Eventis and our service providers operate. Before transferring personal data internationally, we will assess and apply the safeguards required by applicable law, including contractual, organisational or other legally recognised measures where appropriate."
           }
         ]
       },
@@ -522,11 +509,11 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
           },
           {
             "type": "p",
-            "text": "Applicable privacy requirements include Rwanda Law No. 058/2021 of 13/10/2021 relating to the protection of personal data and privacy and, where applicable, the EU General Data Protection Regulation (GDPR)."
+            "text": "We handle personal data in accordance with applicable data protection and privacy laws, including the EU General Data Protection Regulation (GDPR) and other regional privacy frameworks where applicable."
           },
           {
             "type": "p",
-            "text": "Send privacy requests to privacy@eventis.today. You also have the right to complain to the relevant data protection authority. In Rwanda, this is the National Cyber Security Authority (NCSA)."
+            "text": "Send privacy requests to info@eventis.today. You also have the right to lodge a complaint with your local data protection authority."
           }
         ]
       },
@@ -535,7 +522,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "FindLove and dating features are only for adults aged 18 or older. Before a FindLove profile goes live, we check the member's date of birth and an ID photo. We do not knowingly allow anyone under 18 to use FindLove. If you believe someone under 18 is using FindLove, or that a child has provided personal information contrary to our age rules, contact us so we can investigate and take appropriate action."
+            "text": "Find Love and dating features are only for adults aged 18 or older. Before a Find Love profile goes live, we check the member's date of birth and an ID photo. We do not knowingly allow anyone under 18 to use Find Love. If you believe someone under 18 is using Find Love, or that a child has provided personal information contrary to our age rules, contact us so we can investigate and take appropriate action."
           }
         ]
       },
@@ -549,15 +536,11 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         ]
       },
       {
-        "heading": "15. Changes and contact",
+        "heading": "15. Changes",
         "blocks": [
           {
             "type": "p",
-            "text": "We may update this policy to reflect changes in the platform, business or law. We will provide notice of material changes as required, show the effective date, and ask for fresh consent where legally required. Continued use does not replace consent where consent is legally necessary."
-          },
-          {
-            "type": "p",
-            "text": "**Operator:** Travelis Rwanda Ltd\n**Address:** Ibuhoro, Nyagatovu, Kimironko, Gasabo, Kigali, Rwanda\n**Privacy requests:** privacy@eventis.today\n**Support:** support@eventis.today\n**Website:** https://eventis.today"
+            "text": "We may update this policy to reflect changes in the platform, business or law. We will provide notice of material changes as required and ask for fresh consent where legally required. Continued use does not replace consent where consent is legally necessary."
           }
         ]
       }
@@ -569,11 +552,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
     "preamble": [
       {
         "type": "p",
-        "text": "**Effective date:** [to be confirmed]\n**Last updated:** [to be confirmed]"
-      },
-      {
-        "type": "p",
-        "text": "**Operator:** Travelis Rwanda Ltd, a company registered in Rwanda on 15 June 2026, with its registered address at Ibuhoro, Nyagatovu, Kimironko, Gasabo, Kigali, Rwanda (the \"Company\", \"Eventis\", \"we\", \"us\" or \"our\"). Eventis is available at https://eventis.today and through the Eventis mobile apps."
+        "text": "This policy applies to Eventis (\"Eventis\", \"we\", \"us\", or \"our\"), available on eventis.today and through the Eventis mobile apps."
       }
     ],
     "sections": [
@@ -675,19 +654,6 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
             "text": "Session cookies expire when a browser session ends. Persistent cookies and local storage remain for a defined period or until you sign out, clear them in your browser, or uninstall the app."
           }
         ]
-      },
-      {
-        "heading": "7. Changes and contact",
-        "blocks": [
-          {
-            "type": "p",
-            "text": "We may update this policy when our technologies or legal obligations change. The effective date appears at the top of the current version."
-          },
-          {
-            "type": "p",
-            "text": "**Operator:** Travelis Rwanda Ltd\n**Address:** Ibuhoro, Nyagatovu, Kimironko, Gasabo, Kigali, Rwanda\n**Privacy and cookies:** privacy@eventis.today\n**Website:** https://eventis.today"
-          }
-        ]
       }
     ]
   },
@@ -697,11 +663,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
     "preamble": [
       {
         "type": "p",
-        "text": "**Effective date:** [to be confirmed]\n**Last updated:** [to be confirmed]"
-      },
-      {
-        "type": "p",
-        "text": "**Operator:** Travelis Rwanda Ltd, a company registered in Rwanda on 15 June 2026, with its registered address at Ibuhoro, Nyagatovu, Kimironko, Gasabo, Kigali, Rwanda (the \"Company\", \"Eventis\", \"we\", \"us\" or \"our\"). Eventis is available at https://eventis.today and through the Eventis mobile apps."
+        "text": "This policy applies to Eventis (\"Eventis\", \"we\", \"us\", or \"our\"), available on eventis.today and through the Eventis mobile apps."
       },
       {
         "type": "p",
@@ -838,11 +800,11 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
           },
           {
             "type": "p",
-            "text": "**Step 3:** If you used an Eventis or payment-partner collection service, follow the checkout or confirmation instructions and contact Eventis at support@eventis.today if needed."
+            "text": "**Step 3:** If you used an Eventis or payment-partner collection service, follow the checkout or confirmation instructions and contact Eventis at info@eventis.today if needed."
           },
           {
             "type": "p",
-            "text": "**Step 4:** If the Organiser does not respond or you suspect fraud, report the matter to Eventis at support@eventis.today. For a direct payment, contact your bank or mobile-money provider promptly to ask whether a dispute or recovery process is available."
+            "text": "**Step 4:** If the Organiser does not respond or you suspect fraud, report the matter to Eventis at info@eventis.today. For a direct payment, contact your bank or mobile-money provider promptly to ask whether a dispute or recovery process is available."
           }
         ]
       },
@@ -886,7 +848,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "Some Eventis services are paid to Eventis directly, for example FindLove memberships, featured placement, boosted posts or advertising. For these, Eventis is the seller, and the price, duration and any cancellation terms are shown before you pay."
+            "text": "Some Eventis services are paid to Eventis directly, for example Find Love memberships, featured placement, boosted posts or advertising. For these, Eventis is the seller, and the price, duration and any cancellation terms are shown before you pay."
           },
           {
             "type": "p",
@@ -894,11 +856,11 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
           },
           {
             "type": "p",
-            "text": "**Promotions and advertising.** [to be confirmed]"
+            "text": "**Promotions and advertising.** Promotional placements and advertising fees are non-refundable once a campaign has started running, unless cancelled due to a verified platform error."
           },
           {
             "type": "p",
-            "text": "To ask about a payment to Eventis, contact support@eventis.today with your account username, the payment date, amount and reference."
+            "text": "To ask about a payment to Eventis, contact info@eventis.today with your account username, the payment date, amount and reference."
           }
         ]
       },
@@ -912,10 +874,6 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
           {
             "type": "p",
             "text": "For event-specific cancellation or refund requests, contact the Organiser directly in the first instance."
-          },
-          {
-            "type": "p",
-            "text": "**Operator:** Travelis Rwanda Ltd\n**Address:** Ibuhoro, Nyagatovu, Kimironko, Gasabo, Kigali, Rwanda\n**Support:** support@eventis.today\n**Website:** https://eventis.today"
           }
         ]
       }
@@ -923,15 +881,11 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
   },
   "guidelines": {
     "title": "Community Guidelines",
-    "subtitle": "Standards for public posts, advertisements, events, chat, calls and FindLove",
+    "subtitle": "Standards for public posts, advertisements, events, chat, calls and Find Love",
     "preamble": [
       {
         "type": "p",
-        "text": "**Effective date:** [to be confirmed]\n**Last updated:** [to be confirmed]"
-      },
-      {
-        "type": "p",
-        "text": "**Operator:** Travelis Rwanda Ltd, a company registered in Rwanda on 15 June 2026, with its registered address at Ibuhoro, Nyagatovu, Kimironko, Gasabo, Kigali, Rwanda (the \"Company\", \"Eventis\", \"we\", \"us\" or \"our\"). Eventis is available at https://eventis.today and through the Eventis mobile apps."
+        "text": "This policy applies to Eventis (\"Eventis\", \"we\", \"us\", or \"our\"), available on eventis.today and through the Eventis mobile apps."
       }
     ],
     "sections": [
@@ -940,7 +894,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "These Guidelines apply to all content and activity on Eventis, not only events. This includes posts and listings for products, services, offers, advertisements, business promotions, community notices and other promotional content published by individuals or organisations, as well as profiles, comments, messages, calls and FindLove."
+            "text": "These Guidelines apply to all content and activity on Eventis, not only events. This includes posts and listings for products, services, offers, advertisements, business promotions, community notices and other promotional content published by individuals or organisations, as well as profiles, comments, messages, calls and Find Love."
           },
           {
             "type": "p",
@@ -953,7 +907,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "Eventis should help people discover events, communicate, share creativity and build genuine connections. Everyone using the platform must act lawfully, respectfully and safely. These guidelines apply to profiles, event listings, tickets, posts, comments, direct and group messages, voice notes, audio/video calls, invitations, advertising, and FindLove."
+            "text": "Eventis should help people discover events, communicate, share creativity and build genuine connections. Everyone using the platform must act lawfully, respectfully and safely. These guidelines apply to profiles, event listings, tickets, posts, comments, direct and group messages, voice notes, audio/video calls, invitations, advertising, and Find Love."
           }
         ]
       },
@@ -972,12 +926,12 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         ]
       },
       {
-        "heading": "3. Dating and FindLove safety",
+        "heading": "3. Dating and Find Love safety",
         "blocks": [
           {
             "type": "list",
             "items": [
-              "FindLove is for adults aged 18 or older. Do not misstate your age or create a profile for a minor.",
+              "Find Love is for adults aged 18 or older. Do not misstate your age or create a profile for a minor.",
               "Be honest about who you are and do not use fake photos, deceptive relationship status or fabricated identity details to manipulate others.",
               "Sexual contact, images and conversations must be consensual and lawful. Do not send unsolicited sexual content, pressure someone for intimate images, threaten to expose private material, or share intimate images without consent.",
               "Never demand money, gift cards, cryptocurrency, mobile money transfers, passwords or financial credentials as proof of affection. Report suspected romance scams.",
@@ -1052,7 +1006,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "Use the in-app report tools where available, or contact safety@eventis.today. Report the profile, message, event or content and include relevant context. Block users who make you uncomfortable. If someone appears to be in immediate danger, contact local emergency services (in Rwanda, dial 112). Eventis is not an emergency-response service."
+            "text": "Use the in-app report tools where available, or contact info@eventis.today. Report the profile, message, event or content and include relevant context. Block users who make you uncomfortable. If someone appears to be in immediate danger, contact your local emergency services immediately. Eventis is not an emergency-response service."
           },
           {
             "type": "p",
@@ -1078,7 +1032,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "If you believe an enforcement action was mistaken, email safety@eventis.today with the subject \"Appeal\" within 10 calendar days of the action. Include your account username, the content or listing reference and an explanation. We will review the appeal where feasible and tell you the outcome."
+            "text": "If you believe an enforcement action was mistaken, email info@eventis.today with the subject \"Appeal\" within 10 calendar days of the action. Include your account username, the content or listing reference and an explanation. We will review the appeal where feasible and tell you the outcome."
           }
         ]
       },
@@ -1087,16 +1041,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "We may update these Guidelines as the platform and risks evolve. The current version is always available at https://eventis.today/community-guidelines."
-          }
-        ]
-      },
-      {
-        "heading": "12. Contact",
-        "blocks": [
-          {
-            "type": "p",
-            "text": "**Safety reports and appeals:** safety@eventis.today\n**General support:** support@eventis.today\n**Operator:** Travelis Rwanda Ltd, Ibuhoro, Nyagatovu, Kimironko, Gasabo, Kigali, Rwanda\n**Website:** https://eventis.today"
+            "text": "We may update these Guidelines as the platform and risks evolve. The current version is always available on eventis.today."
           }
         ]
       }
@@ -1108,19 +1053,15 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
     "preamble": [
       {
         "type": "p",
-        "text": "**Effective date of this version:** [to be confirmed]\n**Last updated:** [to be confirmed]"
-      },
-      {
-        "type": "p",
         "text": "This Publisher, Advertiser and Event Organiser Agreement (the \"Agreement\") takes effect on the date the Organiser accepts it electronically in Eventis or signs it, and is between:"
       },
       {
         "type": "p",
-        "text": "(1) **Travelis Rwanda Ltd**, a company organised under the laws of the Republic of Rwanda, registered on 15 June 2026, with its registered address at Ibuhoro, Nyagatovu, Kimironko, Gasabo, Kigali, Rwanda, operating Eventis at https://eventis.today (\"Eventis\"); and"
+        "text": "(1) **Eventis**, available at https://eventis.today (\"Eventis\"); and"
       },
       {
         "type": "p",
-        "text": "(2) the individual or organisation named in its Eventis organiser account or in Schedule 1, with the address, registration or identification number (if applicable), email and telephone given there (the \"Organiser\" or \"Publisher\")."
+        "text": "(2) the individual or organisation registered through an Eventis organiser account (the \"Organiser\" or \"Publisher\")."
       },
       {
         "type": "p",
@@ -1252,7 +1193,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "Any Eventis listing, advertising, commission, service or payment collection fee will be disclosed in the organiser dashboard, pricing schedule, Schedule 1 or a separate written agreement before the relevant paid service is used. Eventis will not charge an undisclosed fee, subject to applicable law."
+            "text": "Any Eventis listing, advertising, commission, service or payment collection fee will be disclosed in the organiser dashboard, pricing schedule, or a separate written agreement before the relevant paid service is used. Eventis will not charge an undisclosed fee, subject to applicable law."
           },
           {
             "type": "p",
@@ -1299,11 +1240,11 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "Each Party must comply with applicable privacy and data-protection laws, including Rwanda Law No. 058/2021 relating to the protection of personal data and privacy, and the Eventis Privacy Policy to the extent applicable. The Organiser may use attendee information received through Eventis only for legitimate event administration, customer service, safety, legal compliance and other purposes disclosed to attendees and permitted by law."
+            "text": "Each Party must comply with applicable privacy and data-protection laws and the Eventis Privacy Policy to the extent applicable. The Organiser may use attendee information received through Eventis only for legitimate event administration, customer service, safety, legal compliance and other purposes disclosed to attendees and permitted by law."
           },
           {
             "type": "p",
-            "text": "The Organiser must not sell attendee information, share it with unauthorised parties or use it for unrelated marketing without a lawful basis and any required consent. It must use reasonable safeguards and promptly notify Eventis at privacy@eventis.today of suspected loss, unauthorised access, disclosure or misuse."
+            "text": "The Organiser must not sell attendee information, share it with unauthorised parties or use it for unrelated marketing without a lawful basis and any required consent. It must use reasonable safeguards and promptly notify Eventis at info@eventis.today of suspected loss, unauthorised access, disclosure or misuse."
           }
         ]
       },
@@ -1355,135 +1296,40 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
           },
           {
             "type": "p",
-            "text": "Notices to Eventis must be sent to legal@eventis.today or to the registered address above. Notices to the Organiser will be sent to the email address on its Eventis account or in Schedule 1. Electronic acceptance or signature may be used where permitted by law."
+            "text": "Notices to Eventis must be sent to info@eventis.today. Notices to the Organiser will be sent to the email address on its Eventis account. Electronic acceptance applies where permitted by law."
           },
           {
             "type": "p",
-            "text": "This Agreement is governed by the laws of the Republic of Rwanda, subject to mandatory laws. The Parties will first attempt good-faith resolution; if a dispute is unresolved within thirty (30) days, either Party may refer it to the competent courts of Kigali, Rwanda, unless agreed otherwise in writing."
-          }
-        ]
-      },
-      {
-        "heading": "Signatures",
-        "blocks": [
-          {
-            "type": "p",
-            "text": "Where this Agreement is not accepted electronically, the Parties' authorised representatives sign below to confirm that they have read and agree to it."
-          },
-          {
-            "type": "p",
-            "text": "**For Eventis — Travelis Rwanda Ltd**\nName: ____________________\nTitle: ____________________\nSignature: ____________________\nDate: ____________________"
-          },
-          {
-            "type": "p",
-            "text": "**For the Organiser**\nLegal name: ____________________\nRepresentative: ____________________\nTitle: ____________________\nSignature: ____________________\nDate: ____________________"
-          }
-        ]
-      },
-      {
-        "heading": "Schedule 1 — Organiser and commercial details",
-        "blocks": [
-          {
-            "type": "p",
-            "text": "_Completed separately for each Organiser. Fields left blank mean \"None\" unless the organiser dashboard states otherwise._"
-          },
-          {
-            "type": "table",
-            "rows": [
-              [
-                "Item",
-                "Details"
-              ],
-              [
-                "Organiser full legal name / registered business name",
-                ""
-              ],
-              [
-                "Address",
-                ""
-              ],
-              [
-                "Registration or identification number (if applicable)",
-                ""
-              ],
-              [
-                "Email and telephone",
-                ""
-              ],
-              [
-                "Event / event series",
-                ""
-              ],
-              [
-                "Eventis listing or advertising fee",
-                "Amount, or \"None\""
-              ],
-              [
-                "Eventis commission, if any",
-                "Amount/percentage, or \"None\""
-              ],
-              [
-                "Payment model",
-                "Direct payment to Organiser / Eventis or partner collection service"
-              ],
-              [
-                "Collection or payment partner, if applicable",
-                ""
-              ],
-              [
-                "Collection service fees, if applicable",
-                ""
-              ],
-              [
-                "Payout method and timing, if applicable",
-                "Under the applicable payment terms"
-              ],
-              [
-                "Event-specific refund terms",
-                "Must comply with law and the Cancellation and Refund Policy"
-              ],
-              [
-                "Event support contact",
-                ""
-              ],
-              [
-                "Special terms",
-                "Details, or \"None\""
-              ]
-            ]
+            "text": "This Agreement is governed by applicable law, subject to mandatory local consumer and commercial laws. The Parties will first attempt good-faith resolution; if a dispute is unresolved within thirty (30) days, either Party may refer it to a court of competent jurisdiction, unless agreed otherwise in writing."
           }
         ]
       }
     ]
   },
   "findloveTerms": {
-    "title": "FindLove Terms",
+    "title": "Find Love Terms",
     "subtitle": "Extra rules for the Eventis dating and connections feature",
     "preamble": [
       {
         "type": "p",
-        "text": "**Effective date:** [to be confirmed]\n**Last updated:** [to be confirmed]"
+        "text": "This policy applies to Eventis (\"Eventis\", \"we\", \"us\", or \"our\"), available on eventis.today and through the Eventis mobile apps."
       },
       {
         "type": "p",
-        "text": "**Operator:** Travelis Rwanda Ltd, a company registered in Rwanda on 15 June 2026, with its registered address at Ibuhoro, Nyagatovu, Kimironko, Gasabo, Kigali, Rwanda (the \"Company\", \"Eventis\", \"we\", \"us\" or \"our\"). Eventis is available at https://eventis.today and through the Eventis mobile apps."
-      },
-      {
-        "type": "p",
-        "text": "FindLove is the dating and connections part of Eventis. These FindLove Terms add to the Eventis Terms and Conditions, Privacy Policy, Cancellation and Refund Policy and Community Guidelines; they do not replace them. If these FindLove Terms and the Eventis Terms and Conditions conflict on a FindLove matter, these FindLove Terms apply. By turning on FindLove you agree to both."
+        "text": "Find Love is the dating and connections part of Eventis. These Find Love Terms add to the Eventis Terms and Conditions, Privacy Policy, Cancellation and Refund Policy and Community Guidelines; they do not replace them. If these Find Love Terms and the Eventis Terms and Conditions conflict on a Find Love matter, these Find Love Terms apply. By turning on Find Love you agree to both."
       }
     ],
     "sections": [
       {
-        "heading": "1. Who can use FindLove",
+        "heading": "1. Who can use Find Love",
         "blocks": [
           {
             "type": "p",
-            "text": "You must be at least 18 years old. To use FindLove you confirm your date of birth and send a photo of an official ID, which our team reviews before your profile goes live."
+            "text": "You must be at least 18 years old. To use Find Love you confirm your date of birth and send a photo of an official ID, which our team reviews before your profile goes live."
           },
           {
             "type": "p",
-            "text": "You may have one FindLove profile, linked to your own Eventis account. Profiles made for someone else, shared, or sold are not allowed."
+            "text": "You may have one Find Love profile, linked to your own Eventis account. Profiles made for someone else, shared, or sold are not allowed."
           }
         ]
       },
@@ -1492,11 +1338,11 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "Everything on your profile must be true and about you: your photos, age, gender, location and what you are looking for. Photos are reviewed and may be removed if they break the Community Guidelines or the FindLove Community Guidelines."
+            "text": "Everything on your profile must be true and about you: your photos, age, gender, location and what you are looking for. Photos are reviewed and may be removed if they break the Community Guidelines or the Find Love Community Guidelines."
           },
           {
             "type": "p",
-            "text": "Your profile shows your username, photos, age, city and neighbourhood, bio, interests and relationship goal to other FindLove members. Your exact location, phone number and email address are never shown on your profile."
+            "text": "Your profile shows your username, photos, age, city and neighbourhood, bio, interests and relationship goal to other Find Love members. Your exact location, phone number and email address are never shown on your profile."
           }
         ]
       },
@@ -1527,7 +1373,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "Some FindLove features need a paid membership. When you buy one, Eventis is the seller. Prices and billing periods are shown in the app before you pay and may change; a change never affects a period you have already paid for."
+            "text": "Some Find Love features need a paid membership. When you buy one, Eventis is the seller. Prices and billing periods are shown in the app before you pay and may change; a change never affects a period you have already paid for."
           },
           {
             "type": "p",
@@ -1544,7 +1390,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "We may hide photos, remove profiles, or suspend FindLove or your whole Eventis account if you break these terms or the Community Guidelines, if your age cannot be confirmed, or to protect other members. Serious cases may be reported to the authorities. You can appeal a decision as described in section 10 of the Eventis Community Guidelines."
+            "text": "We may hide photos, remove profiles, or suspend Find Love or your whole Eventis account if you break these terms or the Community Guidelines, if your age cannot be confirmed, or to protect other members. Serious cases may be reported to the authorities. You can appeal a decision as described in section 10 of the Eventis Community Guidelines."
           }
         ]
       },
@@ -1553,31 +1399,23 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "We may update these terms. If a change matters, we will ask you to accept the new version before you keep using FindLove. The effective date appears at the top of the current version."
-          },
-          {
-            "type": "p",
-            "text": "**Operator:** Travelis Rwanda Ltd\n**Address:** Ibuhoro, Nyagatovu, Kimironko, Gasabo, Kigali, Rwanda\n**Support:** support@eventis.today\n**Safety reports and appeals:** safety@eventis.today\n**Website:** https://eventis.today"
+            "text": "We may update these terms. If a change matters, we will ask you to accept the new version before you keep using Find Love."
           }
         ]
       }
     ]
   },
   "findloveGuidelines": {
-    "title": "FindLove Community Guidelines",
-    "subtitle": "Extra safety rules for FindLove profiles, messages and meetings",
+    "title": "Find Love Community Guidelines",
+    "subtitle": "Extra safety rules for Find Love profiles, messages and meetings",
     "preamble": [
       {
         "type": "p",
-        "text": "**Effective date:** [to be confirmed]\n**Last updated:** [to be confirmed]"
+        "text": "This policy applies to Eventis (\"Eventis\", \"we\", \"us\", or \"our\"), available on eventis.today and through the Eventis mobile apps."
       },
       {
         "type": "p",
-        "text": "**Operator:** Travelis Rwanda Ltd, a company registered in Rwanda on 15 June 2026, with its registered address at Ibuhoro, Nyagatovu, Kimironko, Gasabo, Kigali, Rwanda (the \"Company\", \"Eventis\", \"we\", \"us\" or \"our\"). Eventis is available at https://eventis.today and through the Eventis mobile apps."
-      },
-      {
-        "type": "p",
-        "text": "FindLove only works if everyone feels safe and respected. These rules apply to FindLove profiles, messages and meetings. They add to the Eventis Community Guidelines, including section 3 (Dating and FindLove safety), which also apply in full."
+        "text": "Find Love only works if everyone feels safe and respected. These rules apply to Find Love profiles, messages and meetings. They add to the Eventis Community Guidelines, including section 3 (Dating and Find Love safety), which also apply in full."
       }
     ],
     "sections": [
@@ -1589,7 +1427,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
             "items": [
               "Use your own recent photos and true details.",
               "No fake profiles and no pretending to be someone else.",
-              "No using FindLove for anyone under 18, and no misstating your age."
+              "No using Find Love for anyone under 18, and no misstating your age."
             ]
           }
         ]
@@ -1626,7 +1464,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
           {
             "type": "list",
             "items": [
-              "FindLove is not for advertising, selling, sex work or recruiting.",
+              "Find Love is not for advertising, selling, sex work or recruiting.",
               "Never ask for money, gifts, cryptocurrency, mobile money transfers, passwords or codes. If someone asks you for money, stop and report them."
             ]
           }
@@ -1637,11 +1475,11 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "If someone breaks these rules or makes you feel unsafe, email safety@eventis.today with their username and what happened. Reports are confidential."
+            "text": "If someone breaks these rules or makes you feel unsafe, email info@eventis.today with their username and what happened. Reports are confidential."
           },
           {
             "type": "p",
-            "text": "If you are in immediate danger, contact the police or emergency services first (in Rwanda, dial 112). Eventis is not an emergency-response service."
+            "text": "If you are in immediate danger, contact your local police or emergency services first. Eventis is not an emergency-response service."
           }
         ]
       },
@@ -1650,38 +1488,34 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "We may hide photos, remove profiles, restrict messaging, or suspend FindLove or your whole Eventis account, as described in section 9 of the Eventis Community Guidelines. You can appeal as described in section 10 of those Guidelines."
+            "text": "We may hide photos, remove profiles, restrict messaging, or suspend Find Love or your whole Eventis account, as described in section 9 of the Eventis Community Guidelines. You can appeal as described in section 10 of those Guidelines."
           }
         ]
       }
     ]
   },
   "findlovePrivacy": {
-    "title": "FindLove Privacy Notice",
-    "subtitle": "The extra information FindLove uses, and how it is protected",
+    "title": "Find Love Privacy Notice",
+    "subtitle": "The extra information Find Love uses, and how it is protected",
     "preamble": [
       {
         "type": "p",
-        "text": "**Effective date:** [to be confirmed]\n**Last updated:** [to be confirmed]"
+        "text": "This policy applies to Find Love on Eventis (\"Eventis\", \"we\", \"us\", or \"our\"), who acts as the data controller for Find Love."
       },
       {
         "type": "p",
-        "text": "**Operator:** Travelis Rwanda Ltd, a company registered in Rwanda on 15 June 2026, with its registered address at Ibuhoro, Nyagatovu, Kimironko, Gasabo, Kigali, Rwanda (the \"Company\", \"Eventis\", \"we\", \"us\" or \"our\"). Travelis Rwanda Ltd is the data controller for FindLove."
-      },
-      {
-        "type": "p",
-        "text": "This notice explains the extra information FindLove uses. It adds to the Eventis Privacy Policy, which still applies in full, including your rights in section 12."
+        "text": "This notice explains the extra information Find Love uses. It adds to the Eventis Privacy Policy, which still applies in full, including your rights in section 12."
       }
     ],
     "sections": [
       {
-        "heading": "1. What FindLove collects",
+        "heading": "1. What Find Love collects",
         "blocks": [
           {
             "type": "list",
             "items": [
               "**Profile details:** username, gender, who you are interested in, date of birth, country, city, neighbourhood, and optionally your occupation, bio, interests and relationship goal.",
-              "**Activity:** profile photos, likes, connection requests and notes, FindLove messages, and when you were last active.",
+              "**Activity:** profile photos, likes, connection requests and notes, Find Love messages, and when you were last active.",
               "**Age verification:** photos of your ID (front and, where needed, back) and your date of birth.",
               "**Memberships:** the plan you chose, the amount, and the payment receipt you upload."
             ]
@@ -1693,7 +1527,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "ID photos are stored privately, are never shown on your profile, and are seen only by the Eventis team members who review age checks. We use them only to confirm that you are 18 or older. We keep them for [to be confirmed]."
+            "text": "ID photos are stored privately, are never shown on your profile, and are seen only by authorised Eventis team members who review age checks. We use them only to confirm that you are 18 or older and retain them only as long as reasonably required for verification, safety, and legal compliance."
           }
         ]
       },
@@ -1703,9 +1537,9 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
           {
             "type": "list",
             "items": [
-              "Other FindLove members see your public profile (see section 2 of the FindLove Terms).",
+              "Other Find Love members see your public profile (see section 2 of the Find Love Terms).",
               "Your messages are visible to you and the person you are talking to. They are stored on Eventis systems and are not end-to-end encrypted. Authorised Eventis staff may see profiles, photos and messages only when reviewing content, investigating a report, protecting members or when the law requires it.",
-              "We do not sell your FindLove information and we do not show it outside FindLove. We do not use your FindLove profile, messages or ID for advertising.",
+              "We do not sell your Find Love information and we do not show it outside Find Love. We do not use your Find Love profile, messages or ID for advertising.",
               "We use service providers to store photos and to send emails and SMS. By contract, they may use the data only to provide that service."
             ]
           }
@@ -1720,24 +1554,20 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
           },
           {
             "type": "p",
-            "text": "When you delete your Eventis account, your FindLove profile is no longer shown to anyone."
+            "text": "When you delete your Eventis account, your Find Love profile is no longer shown to anyone."
           },
           {
             "type": "p",
-            "text": "To get a copy of your data, or to ask us to correct or delete it, email privacy@eventis.today. We handle requests under Rwanda Law No. 058/2021 relating to the protection of personal data and privacy. You can also complain to the National Cyber Security Authority (NCSA)."
+            "text": "To get a copy of your data, or to ask us to correct or delete it, email info@eventis.today. We handle requests in accordance with applicable data protection and privacy laws, and you may also contact your local data protection authority."
           }
         ]
       },
       {
-        "heading": "5. Changes and contact",
+        "heading": "5. Changes",
         "blocks": [
           {
             "type": "p",
-            "text": "We may update this notice. If a change matters, we will tell you, and ask for your consent again where the law requires it. The effective date appears at the top of the current version."
-          },
-          {
-            "type": "p",
-            "text": "**Operator:** Travelis Rwanda Ltd\n**Address:** Ibuhoro, Nyagatovu, Kimironko, Gasabo, Kigali, Rwanda\n**Privacy requests:** privacy@eventis.today\n**Website:** https://eventis.today"
+            "text": "We may update this notice. If a change matters, we will tell you, and ask for your consent again where the law requires it."
           }
         ]
       }

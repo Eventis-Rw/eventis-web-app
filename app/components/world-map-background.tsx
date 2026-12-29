@@ -1,7 +1,7 @@
-// Embossed obsidian continent map artwork.
+// Embossed obsidian worldwide continent map artwork.
 // Zero API keys, zero external runtime requests.
 
-export function KimironkoMap() {
+export function WorldMapBackground() {
   return (
     <div className="cs-tile-map" aria-hidden>
       <div className="cs-world-stage">

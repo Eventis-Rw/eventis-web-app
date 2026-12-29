@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   title: UNDER_DEVELOPMENT ? "Eventis" : "Eventis · Events and community",
   description: UNDER_DEVELOPMENT
     ? "Eventis — Connecting people with possibilities."
-    : "Discover events and memorable experiences across Rwanda with EVENTIS.",
+    : "Discover events and memorable experiences worldwide with Eventis.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -172,7 +172,7 @@ export function ComingSoonLanding() {
           ·
         </span>
         <span className="cs-rides-text">
-          Heading out? Move smoothly across Rwanda with Rides.
+          Heading out? Move smoothly to your next event with Rides.
         </span>
         <span className="cs-rides-cta">Get Rides App Now</span>
       </a>

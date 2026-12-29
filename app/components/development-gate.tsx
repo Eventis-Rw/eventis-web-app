@@ -15,7 +15,7 @@ import {
   GetAppModal,
   LegalFooter,
 } from "./coming-soon";
-import { KimironkoMap } from "./kimironko-map";
+import { WorldMapBackground } from "./world-map-background";
 import "./coming-soon.css";
 
 const HELP_FAQS: { q: string; a: string }[] = [
@@ -253,7 +253,7 @@ function ContactUsSection() {
   return (
     <section className="cs-contact-full" aria-labelledby="contact-us-title">
       {/* Embossed dark obsidian continent background */}
-      <KimironkoMap />
+      <WorldMapBackground />
       <div aria-hidden className="cs-contact-bg-scrim" />
 
       {/* Two-column minimal layout matching Eventis obsidian & gold aesthetic */}

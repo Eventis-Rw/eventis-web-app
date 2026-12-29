@@ -261,7 +261,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
           },
           {
             "type": "p",
-            "text": "Please raise any dispute with us first at info@eventis.today so we can try to resolve it informally. These Terms are governed by the laws of the Republic of Rwanda. If a dispute is not resolved informally, it may be referred to the competent courts of Kigali, Rwanda. This does not remove any mandatory consumer right or dispute route available to you under applicable law."
+            "text": "Please raise any dispute with us first at info@eventis.today so we can try to resolve it informally. These Terms are governed by applicable law in the jurisdiction where Eventis operates. If a dispute is not resolved informally, it may be referred to a court of competent jurisdiction. This does not remove any mandatory consumer right or dispute route available to you under applicable law."
           }
         ]
       },
@@ -478,7 +478,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "Information may be processed in Rwanda or other countries where our providers operate. Before transferring personal data internationally, we will assess and apply the safeguards required by applicable law, including contractual, organisational or other legally recognised measures where appropriate."
+            "text": "Information may be processed in countries where Eventis and our service providers operate. Before transferring personal data internationally, we will assess and apply the safeguards required by applicable law, including contractual, organisational or other legally recognised measures where appropriate."
           }
         ]
       },
@@ -509,11 +509,11 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
           },
           {
             "type": "p",
-            "text": "Applicable privacy requirements include Rwanda Law No. 058/2021 of 13/10/2021 relating to the protection of personal data and privacy and, where applicable, the EU General Data Protection Regulation (GDPR)."
+            "text": "We handle personal data in accordance with applicable data protection and privacy laws, including the EU General Data Protection Regulation (GDPR) and other regional privacy frameworks where applicable."
           },
           {
             "type": "p",
-            "text": "Send privacy requests to info@eventis.today. You also have the right to complain to the relevant data protection authority. In Rwanda, this is the National Cyber Security Authority (NCSA)."
+            "text": "Send privacy requests to info@eventis.today. You also have the right to lodge a complaint with your local data protection authority."
           }
         ]
       },
@@ -1006,7 +1006,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "Use the in-app report tools where available, or contact info@eventis.today. Report the profile, message, event or content and include relevant context. Block users who make you uncomfortable. If someone appears to be in immediate danger, contact local emergency services (in Rwanda, dial 112). Eventis is not an emergency-response service."
+            "text": "Use the in-app report tools where available, or contact info@eventis.today. Report the profile, message, event or content and include relevant context. Block users who make you uncomfortable. If someone appears to be in immediate danger, contact your local emergency services immediately. Eventis is not an emergency-response service."
           },
           {
             "type": "p",
@@ -1057,7 +1057,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
       },
       {
         "type": "p",
-        "text": "(1) **Eventis**, operating in Kigali, Rwanda at https://eventis.today (\"Eventis\"); and"
+        "text": "(1) **Eventis**, available at https://eventis.today (\"Eventis\"); and"
       },
       {
         "type": "p",
@@ -1240,7 +1240,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
         "blocks": [
           {
             "type": "p",
-            "text": "Each Party must comply with applicable privacy and data-protection laws, including Rwanda Law No. 058/2021 relating to the protection of personal data and privacy, and the Eventis Privacy Policy to the extent applicable. The Organiser may use attendee information received through Eventis only for legitimate event administration, customer service, safety, legal compliance and other purposes disclosed to attendees and permitted by law."
+            "text": "Each Party must comply with applicable privacy and data-protection laws and the Eventis Privacy Policy to the extent applicable. The Organiser may use attendee information received through Eventis only for legitimate event administration, customer service, safety, legal compliance and other purposes disclosed to attendees and permitted by law."
           },
           {
             "type": "p",
@@ -1300,7 +1300,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
           },
           {
             "type": "p",
-            "text": "This Agreement is governed by the laws of the Republic of Rwanda, subject to mandatory laws. The Parties will first attempt good-faith resolution; if a dispute is unresolved within thirty (30) days, either Party may refer it to the competent courts of Kigali, Rwanda, unless agreed otherwise in writing."
+            "text": "This Agreement is governed by applicable law, subject to mandatory local consumer and commercial laws. The Parties will first attempt good-faith resolution; if a dispute is unresolved within thirty (30) days, either Party may refer it to a court of competent jurisdiction, unless agreed otherwise in writing."
           }
         ]
       }
@@ -1479,7 +1479,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
           },
           {
             "type": "p",
-            "text": "If you are in immediate danger, contact the police or emergency services first (in Rwanda, dial 112). Eventis is not an emergency-response service."
+            "text": "If you are in immediate danger, contact your local police or emergency services first. Eventis is not an emergency-response service."
           }
         ]
       },
@@ -1558,7 +1558,7 @@ export const LEGAL_CONTENT: Record<LegalContentKey, LegalDocument> = {
           },
           {
             "type": "p",
-            "text": "To get a copy of your data, or to ask us to correct or delete it, email info@eventis.today. We handle requests under Rwanda Law No. 058/2021 relating to the protection of personal data and privacy. You can also complain to the National Cyber Security Authority (NCSA)."
+            "text": "To get a copy of your data, or to ask us to correct or delete it, email info@eventis.today. We handle requests in accordance with applicable data protection and privacy laws, and you may also contact your local data protection authority."
           }
         ]
       },

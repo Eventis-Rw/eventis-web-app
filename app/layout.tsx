@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import "./globals.css";
 import "./web/web.css";
 import "./web/parity.css";
+import { DevelopmentGate } from "./components/development-gate";
+import { UNDER_DEVELOPMENT } from "./lib/under-development";
 import { WebShell } from "./web/shell";
 
 const nunito = localFont({
@@ -24,10 +26,12 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Eventis · Events and community",
-  description:
-    "Discover events and memorable experiences across Rwanda with EVENTIS.",
-  icons: { icon: "/eventis-logo.svg" },
+  title: UNDER_DEVELOPMENT
+    ? "Eventis — Coming Soon"
+    : "Eventis · Events and community",
+  description: UNDER_DEVELOPMENT
+    ? "Our web experience is currently in development. Eventis is live on mobile — get the app to discover events and connect today."
+    : "Discover events and memorable experiences across Rwanda with EVENTIS.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -37,7 +41,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${nunito.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <WebShell>{children}</WebShell>
+        {UNDER_DEVELOPMENT ? (
+          <DevelopmentGate />
+        ) : (
+          <WebShell>{children}</WebShell>
+        )}
       </body>
     </html>
   );

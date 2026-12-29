@@ -11,6 +11,7 @@ interface DotParticle {
   vy: number;
   radius: number;
   baseAlpha: number;
+  alphaBucket: number;
   heat: number;
   phase: number;
 }
@@ -18,6 +19,23 @@ interface DotParticle {
 const INTERACT_RADIUS = 110;
 const SPRING_K = 0.056;
 const DAMPING = 0.84;
+const ALPHA_BUCKETS = 10;
+const BUCKET_STYLES = Array.from({ length: ALPHA_BUCKETS }, (_, i) => {
+  const alpha = ((i + 0.5) / ALPHA_BUCKETS) * 0.96;
+  return `rgba(255,255,255,${alpha.toFixed(3)})`;
+});
+
+let cachedHandsImg: HTMLImageElement | null = null;
+
+function getHandsImage(): HTMLImageElement {
+  if (cachedHandsImg) return cachedHandsImg;
+  const img = new Image();
+  img.decoding = "async";
+  img.fetchPriority = "high";
+  img.src = "/media/coming-soon-hands.jpg";
+  cachedHandsImg = img;
+  return img;
+}
 
 export function HandsParticleCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -45,8 +63,7 @@ export function HandsParticleCanvas() {
       active: false,
     };
 
-    const img = new Image();
-    img.src = "/media/coming-soon-hands.jpg";
+    const img = getHandsImage();
 
     function sampleImageToParticles() {
       if (!canvas || !img.complete || !img.naturalWidth || !img.naturalHeight) {
@@ -54,8 +71,18 @@ export function HandsParticleCanvas() {
       }
 
       const rect = canvas.getBoundingClientRect();
-      width = Math.max(1, Math.round(rect.width));
-      height = Math.max(1, Math.round(rect.height));
+      const nextWidth = Math.max(1, Math.round(rect.width));
+      const nextHeight = Math.max(1, Math.round(rect.height));
+      if (
+        particles.length > 0 &&
+        nextWidth === width &&
+        nextHeight === height
+      ) {
+        return;
+      }
+
+      width = nextWidth;
+      height = nextHeight;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       canvas.width = Math.round(width * dpr);
@@ -66,29 +93,30 @@ export function HandsParticleCanvas() {
       const offsetX = (width - drawW) / 2;
       const offsetY = (height - drawH) / 2;
 
-      const imgAspect = img.naturalWidth / img.naturalHeight;
-      const boxAspect = drawW / drawH;
-      let sx = 0;
-      let sy = 0;
-      let sw = img.naturalWidth;
-      let sh = img.naturalHeight;
+      const step =
+        width < 420 ? 5.5 : width < 768 ? 6.5 : width < 1280 ? 5.2 : 5;
+      const cols = Math.max(1, Math.floor(drawW / step));
+      const rows = Math.max(1, Math.floor(drawH / step));
 
+      // Draw directly onto a grid-sized offscreen canvas (cols x rows) so the
+      // browser's GPU bilinear scaler performs box-averaging in a single pass.
       const offscreen = document.createElement("canvas");
-      offscreen.width = Math.max(1, Math.round(drawW));
-      offscreen.height = Math.max(1, Math.round(drawH));
+      offscreen.width = cols;
+      offscreen.height = rows;
       const octx = offscreen.getContext("2d", { willReadFrequently: true });
       if (!octx) return;
 
       octx.fillStyle = "#ffffff";
-      octx.fillRect(0, 0, offscreen.width, offscreen.height);
+      octx.fillRect(0, 0, cols, rows);
       octx.imageSmoothingEnabled = true;
       octx.imageSmoothingQuality = "high";
 
+      const imgAspect = img.naturalWidth / img.naturalHeight;
+      const boxAspect = drawW / drawH;
+
       if (width < 768 && imgAspect > boxAspect) {
-        // On narrow portrait phones (down to 320px), fit width so both reaching hands
-        // remain gracefully visible framing the headline instead of cropping them out.
-        const fitH = Math.max(1, Math.round(drawW / imgAspect));
-        const dy = Math.round((drawH - fitH) / 2);
+        const fitRows = Math.max(1, Math.round(cols / imgAspect));
+        const dy = Math.round((rows - fitRows) / 2);
         octx.drawImage(
           img,
           0,
@@ -97,10 +125,14 @@ export function HandsParticleCanvas() {
           img.naturalHeight,
           0,
           dy,
-          offscreen.width,
-          fitH,
+          cols,
+          fitRows,
         );
       } else {
+        let sx = 0;
+        let sy = 0;
+        let sw = img.naturalWidth;
+        let sh = img.naturalHeight;
         if (imgAspect > boxAspect) {
           sw = img.naturalHeight * boxAspect;
           sx = (img.naturalWidth - sw) / 2;
@@ -108,63 +140,35 @@ export function HandsParticleCanvas() {
           sh = img.naturalWidth / boxAspect;
           sy = (img.naturalHeight - sh) / 2;
         }
-        octx.drawImage(
-          img,
-          sx,
-          sy,
-          sw,
-          sh,
-          0,
-          0,
-          offscreen.width,
-          offscreen.height,
-        );
+        octx.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
       }
 
-      const w = offscreen.width;
-      const h = offscreen.height;
-      const data = octx.getImageData(0, 0, w, h).data;
-
-      // High-definition sampling grid so fingers, knuckles, and wrist contours
-      // read smoothly and anatomically lifelike while staying butter-smooth at 60fps.
-      const step = width < 420 ? 5.5 : width < 768 ? 6.5 : width < 1280 ? 5.2 : 5;
-      const sampleR = Math.max(1, Math.floor(step * 0.45));
+      const data = octx.getImageData(0, 0, cols, rows).data;
       const mobileOpacityScale = width < 768 ? 0.36 : 1;
       const next: DotParticle[] = [];
 
-      for (let py = step / 2; py < h - 1; py += step) {
-        for (let px = step / 2; px < w - 1; px += step) {
-          const cx = Math.floor(px);
-          const cy = Math.floor(py);
-
-          // Box-average the local cell so halftone dots & soft anatomy contours
-          // translate smoothly without aliasing or gaps along fingertips.
-          let inkSum = 0;
-          let count = 0;
-          const x0 = Math.max(0, cx - sampleR);
-          const x1 = Math.min(w - 1, cx + sampleR);
-          const y0 = Math.max(0, cy - sampleR);
-          const y1 = Math.min(h - 1, cy + sampleR);
-
-          for (let sy2 = y0; sy2 <= y1; sy2 += 2) {
-            for (let sx2 = x0; sx2 <= x1; sx2 += 2) {
-              const idx = (sy2 * w + sx2) * 4;
-              const lum =
-                0.299 * data[idx] +
-                0.587 * data[idx + 1] +
-                0.114 * data[idx + 2];
-              inkSum += (255 - lum) / 255;
-              count += 1;
-            }
-          }
-
-          const rawInk = count > 0 ? inkSum / count : 0;
+      for (let row = 0; row < rows; row += 1) {
+        const homeY = offsetY + (row + 0.5) * step;
+        const rowOffset = row * cols;
+        for (let col = 0; col < cols; col += 1) {
+          const idx = (rowOffset + col) * 4;
+          const lum =
+            0.299 * data[idx] +
+            0.587 * data[idx + 1] +
+            0.114 * data[idx + 2];
+          const rawInk = (255 - lum) / 255;
           if (rawInk < 0.065) continue;
 
-          // Gentle gamma lift preserves subtle mid-tone skin/shadow curvature
           const tone = Math.pow(rawInk, 0.78);
-          const homeX = offsetX + px;
-          const homeY = offsetY + py;
+          const homeX = offsetX + (col + 0.5) * step;
+          const baseAlpha = Math.min(
+            0.95,
+            (0.14 + tone * 0.84) * mobileOpacityScale,
+          );
+          const alphaBucket = Math.min(
+            ALPHA_BUCKETS - 1,
+            Math.max(0, Math.floor((baseAlpha / 0.96) * ALPHA_BUCKETS)),
+          );
 
           next.push({
             homeX,
@@ -174,9 +178,10 @@ export function HandsParticleCanvas() {
             vx: 0,
             vy: 0,
             radius: 0.55 + tone * (step * 0.36),
-            baseAlpha: Math.min(0.95, (0.14 + tone * 0.84) * mobileOpacityScale),
+            baseAlpha,
+            alphaBucket,
             heat: 0,
-            phase: ((cx * 17 + cy * 31) % 360) * (Math.PI / 180),
+            phase: ((col * 17 + row * 31) % 360) * (Math.PI / 180),
           });
         }
       }
@@ -192,6 +197,13 @@ export function HandsParticleCanvas() {
 
       const radiusSq = INTERACT_RADIUS * INTERACT_RADIUS;
       let moving = false;
+
+      // Batch resting white particles by alpha bucket (10 fill calls instead of 10,000+)
+      const buckets: DotParticle[][] = Array.from(
+        { length: ALPHA_BUCKETS },
+        () => [],
+      );
+      const hot: DotParticle[] = [];
 
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];
@@ -241,17 +253,34 @@ export function HandsParticleCanvas() {
           }
         }
 
-        const heat = p.heat;
-        if (heat > 0.015) {
-          const r = Math.round(255 - heat * 10);
-          const g = Math.round(255 - heat * 71);
-          const b = Math.round(255 - heat * 209);
-          const alpha = Math.min(1, p.baseAlpha + heat * 0.25);
-          ctx.fillStyle = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
+        if (p.heat > 0.015) {
+          hot.push(p);
         } else {
-          ctx.fillStyle = `rgba(255,255,255,${p.baseAlpha.toFixed(3)})`;
+          buckets[p.alphaBucket].push(p);
         }
+      }
 
+      for (let b = 0; b < ALPHA_BUCKETS; b += 1) {
+        const list = buckets[b];
+        if (list.length === 0) continue;
+        ctx.fillStyle = BUCKET_STYLES[b];
+        ctx.beginPath();
+        for (let i = 0; i < list.length; i += 1) {
+          const p = list[i];
+          ctx.moveTo(p.x + p.radius, p.y);
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      }
+
+      for (let i = 0; i < hot.length; i += 1) {
+        const p = hot[i];
+        const heat = p.heat;
+        const r = Math.round(255 - heat * 10);
+        const g = Math.round(255 - heat * 71);
+        const b = Math.round(255 - heat * 209);
+        const alpha = Math.min(1, p.baseAlpha + heat * 0.25);
+        ctx.fillStyle = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius + heat * 0.4, 0, Math.PI * 2);
         ctx.fill();
@@ -296,11 +325,14 @@ export function HandsParticleCanvas() {
       wakeLoop();
     }
 
-    img.onload = () => {
+    const onImageLoad = () => {
       if (!destroyed) sampleImageToParticles();
     };
+
     if (img.complete && img.naturalWidth > 0) {
       sampleImageToParticles();
+    } else {
+      img.addEventListener("load", onImageLoad, { once: true });
     }
 
     const observer = new ResizeObserver(() => {
@@ -317,6 +349,7 @@ export function HandsParticleCanvas() {
     return () => {
       destroyed = true;
       if (rafId !== null) window.cancelAnimationFrame(rafId);
+      img.removeEventListener("load", onImageLoad);
       observer.disconnect();
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerleave", handlePointerLeave);
@@ -324,5 +357,11 @@ export function HandsParticleCanvas() {
     };
   }, []);
 
-  return <canvas ref={canvasRef} aria-hidden className="cs-particle-canvas" />;
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="cs-particle-canvas"
+    />
+  );
 }

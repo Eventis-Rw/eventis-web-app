@@ -43,9 +43,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${nunito.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      {UNDER_DEVELOPMENT ? (
+        <head>
+          <link
+            rel="preload"
+            as="image"
+            href="/media/coming-soon-hands.jpg"
+            fetchPriority="high"
+          />
+        </head>
+      ) : null}
+      <body suppressHydrationWarning className="min-h-full flex flex-col">
         {UNDER_DEVELOPMENT ? (
           <DevelopmentGate />
         ) : (

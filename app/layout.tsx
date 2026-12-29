@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./web/web.css";
@@ -25,12 +25,17 @@ const geistMono = localFont({
   variable: "--font-geist-mono",
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#08080A",
+};
+
 export const metadata: Metadata = {
-  title: UNDER_DEVELOPMENT
-    ? "Eventis — Coming Soon"
-    : "Eventis · Events and community",
+  title: UNDER_DEVELOPMENT ? "Eventis" : "Eventis · Events and community",
   description: UNDER_DEVELOPMENT
-    ? "Our web experience is currently in development. Eventis is live on mobile — get the app to discover events and connect today."
+    ? "Eventis — Connecting people with possibilities."
     : "Discover events and memorable experiences across Rwanda with EVENTIS.",
 };
 

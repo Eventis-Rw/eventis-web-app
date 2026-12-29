@@ -73,14 +73,6 @@ export function HandsParticleCanvas() {
       let sw = img.naturalWidth;
       let sh = img.naturalHeight;
 
-      if (imgAspect > boxAspect) {
-        sw = img.naturalHeight * boxAspect;
-        sx = (img.naturalWidth - sw) / 2;
-      } else {
-        sh = img.naturalWidth / boxAspect;
-        sy = (img.naturalHeight - sh) / 2;
-      }
-
       const offscreen = document.createElement("canvas");
       offscreen.width = Math.max(1, Math.round(drawW));
       offscreen.height = Math.max(1, Math.round(drawH));
@@ -91,17 +83,43 @@ export function HandsParticleCanvas() {
       octx.fillRect(0, 0, offscreen.width, offscreen.height);
       octx.imageSmoothingEnabled = true;
       octx.imageSmoothingQuality = "high";
-      octx.drawImage(
-        img,
-        sx,
-        sy,
-        sw,
-        sh,
-        0,
-        0,
-        offscreen.width,
-        offscreen.height,
-      );
+
+      if (width < 768 && imgAspect > boxAspect) {
+        // On narrow portrait phones (down to 320px), fit width so both reaching hands
+        // remain gracefully visible framing the headline instead of cropping them out.
+        const fitH = Math.max(1, Math.round(drawW / imgAspect));
+        const dy = Math.round((drawH - fitH) / 2);
+        octx.drawImage(
+          img,
+          0,
+          0,
+          img.naturalWidth,
+          img.naturalHeight,
+          0,
+          dy,
+          offscreen.width,
+          fitH,
+        );
+      } else {
+        if (imgAspect > boxAspect) {
+          sw = img.naturalHeight * boxAspect;
+          sx = (img.naturalWidth - sw) / 2;
+        } else {
+          sh = img.naturalWidth / boxAspect;
+          sy = (img.naturalHeight - sh) / 2;
+        }
+        octx.drawImage(
+          img,
+          sx,
+          sy,
+          sw,
+          sh,
+          0,
+          0,
+          offscreen.width,
+          offscreen.height,
+        );
+      }
 
       const w = offscreen.width;
       const h = offscreen.height;
@@ -109,9 +127,9 @@ export function HandsParticleCanvas() {
 
       // High-definition sampling grid so fingers, knuckles, and wrist contours
       // read smoothly and anatomically lifelike while staying butter-smooth at 60fps.
-      const step = width < 768 ? 7.5 : width < 1280 ? 5.2 : 5;
+      const step = width < 420 ? 5.5 : width < 768 ? 6.5 : width < 1280 ? 5.2 : 5;
       const sampleR = Math.max(1, Math.floor(step * 0.45));
-      const mobileOpacityScale = width < 768 ? 0.3 : 1;
+      const mobileOpacityScale = width < 768 ? 0.36 : 1;
       const next: DotParticle[] = [];
 
       for (let py = step / 2; py < h - 1; py += step) {

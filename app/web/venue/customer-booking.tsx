@@ -291,15 +291,15 @@ export function CustomerVenueBooking({ event }: { event: EventRow }) {
               style={{
                 padding: 16,
                 borderRadius: 16,
-                background: "linear-gradient(145deg, rgba(245,184,46,0.14), rgba(15,18,28,0.96))",
-                border: "1px solid rgba(245,184,46,0.35)",
+                background: "linear-gradient(145deg, rgba(10, 132, 255,0.14), rgba(15,18,28,0.96))",
+                border: "1px solid rgba(10, 132, 255,0.35)",
                 display: "flex",
                 flexDirection: "column",
                 gap: 8,
               }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
-                <strong style={{ color: "#f5b82e" }}>{pass.tier_name}</strong>
+                <strong style={{ color: "#0A84FF" }}>{pass.tier_name}</strong>
                 <span style={{ color: "#22c55e", fontWeight: 700 }}>{(pass.payment_status || "paid").toUpperCase()}</span>
               </div>
               <div style={{ fontSize: 16, fontWeight: 800 }}>{event.title}</div>
@@ -364,7 +364,7 @@ export function CustomerVenueBooking({ event }: { event: EventRow }) {
                     fontWeight: 700,
                     border: 0,
                     cursor: "pointer",
-                    background: viewMode === m ? "#f5b82e" : "transparent",
+                    background: viewMode === m ? "#0A84FF" : "transparent",
                     color: viewMode === m ? "#111" : "#cbd5e1",
                   }}
                 >
@@ -480,8 +480,8 @@ export function CustomerVenueBooking({ event }: { event: EventRow }) {
                     gap: 10,
                     padding: "12px 14px",
                     borderRadius: 12,
-                    border: `1px solid ${isSel ? "#f5b82e" : "rgba(255,255,255,0.12)"}`,
-                    background: isSel ? "rgba(245,184,46,0.12)" : "rgba(255,255,255,0.03)",
+                    border: `1px solid ${isSel ? "#0A84FF" : "rgba(255,255,255,0.12)"}`,
+                    background: isSel ? "rgba(10, 132, 255,0.12)" : "rgba(255,255,255,0.03)",
                     color: "#f8fafc",
                     textAlign: "left",
                     cursor: selectable ? "pointer" : "not-allowed",
@@ -497,7 +497,7 @@ export function CustomerVenueBooking({ event }: { event: EventRow }) {
                     </div>
                   </div>
                   <div style={{ textAlign: "right" }}>
-                    <div style={{ fontWeight: 700, color: "#f5b82e" }}>{formatRwf(it.price_minor, it.currency)}</div>
+                    <div style={{ fontWeight: 700, color: "#0A84FF" }}>{formatRwf(it.price_minor, it.currency)}</div>
                     <span style={{ fontSize: 11, color: meta.color, fontWeight: 700 }}>
                       {meta.symbol} {meta.label}
                     </span>
@@ -585,8 +585,8 @@ export function CustomerVenueBooking({ event }: { event: EventRow }) {
                       alignItems: "center",
                       padding: "12px 14px",
                       borderRadius: 12,
-                      border: `1px solid ${isSel ? "#f5b82e" : "rgba(255,255,255,0.12)"}`,
-                      background: isSel ? "rgba(245,184,46,0.12)" : "rgba(255,255,255,0.03)",
+                      border: `1px solid ${isSel ? "#0A84FF" : "rgba(255,255,255,0.12)"}`,
+                      background: isSel ? "rgba(10, 132, 255,0.12)" : "rgba(255,255,255,0.03)",
                       color: "#f8fafc",
                       textAlign: "left",
                       cursor: soldOut ? "not-allowed" : "pointer",
@@ -601,7 +601,7 @@ export function CustomerVenueBooking({ event }: { event: EventRow }) {
                       {tier.description && <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>{tier.description}</div>}
                     </div>
                     <div style={{ textAlign: "right" }}>
-                      <strong style={{ color: "#f5b82e" }}>{formatRwf(tier.price_minor, tier.currency)}</strong>
+                      <strong style={{ color: "#0A84FF" }}>{formatRwf(tier.price_minor, tier.currency)}</strong>
                       <div style={{ fontSize: 11, color: "#94a3b8" }}>
                         {soldOut ? "Sold out" : tier.available_count != null ? `${tier.available_count} left` : "Available"}
                       </div>
@@ -629,9 +629,9 @@ export function CustomerVenueBooking({ event }: { event: EventRow }) {
               </div>
               {selectedItem?.section_name && <div style={{ color: "#94a3b8" }}>Section: {selectedItem.section_name}</div>}
               {selectedSeatIds.length > 0 && (
-                <div style={{ color: "#f5b82e" }}>{selectedSeatIds.length} individual seat(s) selected</div>
+                <div style={{ color: "#0A84FF" }}>{selectedSeatIds.length} individual seat(s) selected</div>
               )}
-              <div style={{ marginTop: 8, fontSize: 18, fontWeight: 800, color: "#f5b82e" }}>
+              <div style={{ marginTop: 8, fontSize: 18, fontWeight: 800, color: "#0A84FF" }}>
                 Total: {formatRwf(computedTotalMinor.toString(10), selectedItem?.currency || selectedTier?.currency || "RWF")}
               </div>
             </div>
@@ -729,7 +729,7 @@ export function CustomerVenueBooking({ event }: { event: EventRow }) {
               </div>
             )}
             {statusMessage && (
-              <div role="status" style={{ padding: 10, borderRadius: 10, background: "rgba(245,184,46,0.14)", color: "#fde68a", fontSize: 12.5 }}>
+              <div role="status" style={{ padding: 10, borderRadius: 10, background: "rgba(10, 132, 255,0.14)", color: "#fde68a", fontSize: 12.5 }}>
                 {statusMessage}
               </div>
             )}

@@ -1,12 +1,12 @@
-/* Self-contained dark obsidian & amber-gold styles for the Eventis Under Development
-   experience, matching the Eventis mobile app color system (#08080A + #F5B82E).
+/* Self-contained OLED dark & Eventis Blue styles for the Eventis Under Development
+   experience, matching the Eventis mobile app color system (#000000 + #0A84FF + #FFFFFF).
    Fully responsive from 4.0" phones (320x568 / 640x1136 @2x) through large desktops. */
 
 html:has(.cs-root),
 body:has(.cs-root) {
   margin: 0;
   padding: 0;
-  background: #08080a !important;
+  background: #000000 !important;
   color: #ffffff !important;
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
@@ -27,7 +27,7 @@ body:has(.cs-root) {
   flex-direction: column;
   justify-content: space-between;
   overflow-x: hidden;
-  background-color: #08080a;
+  background-color: #000000;
   color: #ffffff;
   font-family:
     var(--font-eventis),
@@ -40,8 +40,8 @@ body:has(.cs-root) {
 }
 
 .cs-root ::selection {
-  background-color: #f5b82e;
-  color: #141108;
+  background-color: #0A84FF;
+  color: #FFFFFF;
 }
 
 /* ── Seamless Top Rides App Banner ───────────────────────────────────────── */
@@ -92,7 +92,7 @@ body:has(.cs-root) {
   gap: 4px;
   font-size: 13px;
   font-weight: 700;
-  color: #f5b82e;
+  color: #0A84FF;
   white-space: nowrap;
 }
 
@@ -165,9 +165,9 @@ body:has(.cs-root) {
   height: 36px;
   align-items: center;
   justify-content: center;
-  border: 1px solid #f5b82e;
+  border: 1px solid #0A84FF;
   border-radius: 6px;
-  background-color: #f5b82e;
+  background-color: #0A84FF;
   padding: 0 20px;
   cursor: pointer;
   font-family: inherit;
@@ -175,7 +175,7 @@ body:has(.cs-root) {
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #08080a;
+  color: #ffffff;
   white-space: nowrap;
   flex-shrink: 0;
   transition:
@@ -185,8 +185,8 @@ body:has(.cs-root) {
 }
 
 .cs-header-cta:hover {
-  border-color: #ffd05c;
-  background-color: #ffd05c;
+  border-color: #2E96FF;
+  background-color: #2E96FF;
   transform: translateY(-1px);
 }
 
@@ -289,7 +289,7 @@ body:has(.cs-root) {
   font-size: clamp(10.5px, 2.9vw, 13.5px);
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #f5b82e;
+  color: #0A84FF;
 }
 
 .cs-motto::before,
@@ -298,7 +298,7 @@ body:has(.cs-root) {
   width: clamp(12px, 4.5vw, 44px);
   height: 1px;
   flex-shrink: 0;
-  background: rgba(245, 184, 46, 0.5);
+  background: rgba(10, 132, 255, 0.5);
 }
 
 /* ── Bottom Legal & Help Links Strip ─────────────────────────────────────── */
@@ -336,8 +336,8 @@ body:has(.cs-root) {
 
 .cs-footer-link:hover,
 .cs-footer-link.is-active {
-  color: #f5b82e;
-  text-decoration-color: rgba(245, 184, 46, 0.75);
+  color: #0A84FF;
+  text-decoration-color: rgba(10, 132, 255, 0.75);
 }
 
 .cs-copyright {
@@ -506,7 +506,7 @@ body:has(.cs-root) {
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.03em;
-  color: #f5b82e;
+  color: #0A84FF;
 }
 
 .cs-contact-lead {
@@ -544,7 +544,7 @@ body:has(.cs-root) {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #f5b82e;
+  color: #0A84FF;
 }
 
 .cs-contact-input,
@@ -575,7 +575,7 @@ body:has(.cs-root) {
 
 .cs-contact-input:focus,
 .cs-contact-textarea:focus {
-  border-bottom-color: #f5b82e;
+  border-bottom-color: #0A84FF;
 }
 
 .cs-contact-input:disabled,
@@ -622,15 +622,15 @@ body:has(.cs-root) {
 }
 
 .cs-contact-submit.is-ready {
-  border-color: #f5b82e;
-  background-color: #f5b82e;
-  color: #08080a;
+  border-color: #0A84FF;
+  background-color: #0A84FF;
+  color: #ffffff;
 }
 
 .cs-contact-submit.is-ready:hover:not(:disabled) {
-  border-color: #ffd05c;
-  background-color: #ffd05c;
-  color: #08080a;
+  border-color: #2E96FF;
+  background-color: #2E96FF;
+  color: #ffffff;
   transform: translateY(-1px);
 }
 
@@ -646,7 +646,7 @@ body:has(.cs-root) {
 }
 
 .cs-contact-feedback.is-success {
-  color: #f5b82e;
+  color: #0A84FF;
 }
 
 .cs-contact-feedback.is-error {
@@ -658,7 +658,7 @@ body:has(.cs-root) {
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: #f5b82e;
+  color: #0A84FF;
 }
 
 .cs-contact-dl {
@@ -701,7 +701,7 @@ body:has(.cs-root) {
 }
 
 .cs-contact-detail-link:hover {
-  color: #f5b82e;
+  color: #0A84FF;
 }
 
 /* ── Centered Single-Column Editorial Prose (Legal & Help) ───────────────── */
@@ -726,7 +726,7 @@ body:has(.cs-root) {
   margin: 0 0 10px;
   font-size: 12.5px;
   font-weight: 600;
-  color: #f5b82e;
+  color: #0A84FF;
 }
 
 .cs-doc-title {
@@ -860,13 +860,13 @@ body:has(.cs-root) {
 }
 
 .cs-accordion-trigger:hover {
-  color: #f5b82e;
+  color: #0A84FF;
 }
 
 .cs-accordion-icon {
   font-size: 18px;
   font-weight: 400;
-  color: #f5b82e;
+  color: #0A84FF;
   flex-shrink: 0;
 }
 
@@ -897,7 +897,7 @@ body:has(.cs-root) {
 }
 
 .cs-contact-row:hover .cs-contact-value {
-  color: #f5b82e;
+  color: #0A84FF;
 }
 
 .cs-contact-label {
@@ -985,13 +985,13 @@ body:has(.cs-root) {
 }
 
 .cs-store-btn:hover {
-  border-color: rgba(245, 184, 46, 0.55);
-  background-color: rgba(245, 184, 46, 0.1);
+  border-color: rgba(10, 132, 255, 0.55);
+  background-color: rgba(10, 132, 255, 0.1);
 }
 
 .cs-store-btn svg {
   flex-shrink: 0;
-  color: #f5b82e;
+  color: #0A84FF;
 }
 
 .cs-store-btn > span {

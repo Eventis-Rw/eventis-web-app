@@ -125,7 +125,7 @@ export function OrganiserVenueDashboard({ eventId }: { eventId: string }) {
       </div>
 
       {notice && (
-        <div role="status" style={{ padding: "8px 12px", borderRadius: 10, background: "rgba(245,184,46,0.14)", color: "#fde68a", fontSize: 13 }}>
+        <div role="status" style={{ padding: "8px 12px", borderRadius: 10, background: "rgba(10, 132, 255,0.14)", color: "#fde68a", fontSize: 13 }}>
           {notice}
         </div>
       )}
@@ -136,7 +136,7 @@ export function OrganiserVenueDashboard({ eventId }: { eventId: string }) {
           {[
             ["Total Capacity", String(stats.total_capacity), "#f8fafc"],
             ["Available Seats", String(stats.available_seats), "#22c55e"],
-            ["Sold Seats", `${stats.sold_seats} (${stats.sold_tables}/${stats.total_tables} tbl)`, "#f5b82e"],
+            ["Sold Seats", `${stats.sold_seats} (${stats.sold_tables}/${stats.total_tables} tbl)`, "#0A84FF"],
             ["Pending Payments", String(stats.pending_payments_count), "#fb923c"],
             ["Cancelled", String(stats.cancelled_bookings_count), "#94a3b8"],
             ["Refunded", String(stats.refunded_bookings_count), "#a855f7"],
@@ -238,7 +238,7 @@ export function OrganiserVenueDashboard({ eventId }: { eventId: string }) {
                     >
                       <div style={{ display: "flex", justifyContent: "space-between" }}>
                         <strong>{b.customer_name}</strong>
-                        <span style={{ color: "#f5b82e", fontWeight: 700 }}>{b.order_code}</span>
+                        <span style={{ color: "#0A84FF", fontWeight: 700 }}>{b.order_code}</span>
                       </div>
                       <div style={{ color: "#94a3b8" }}>
                         {b.customer_email || "No email"} · {b.customer_phone || "No phone"}
@@ -303,7 +303,7 @@ export function OrganiserVenueDashboard({ eventId }: { eventId: string }) {
                   <span>
                     <strong>{s.section_name}</strong> ({s.sold_seats}/{s.total_seats})
                   </span>
-                  <strong style={{ color: "#f5b82e" }}>{formatRwf(s.revenue_minor, stats.currency)}</strong>
+                  <strong style={{ color: "#0A84FF" }}>{formatRwf(s.revenue_minor, stats.currency)}</strong>
                 </div>
               ))
             )}
@@ -363,7 +363,7 @@ export function OrganiserVenueDashboard({ eventId }: { eventId: string }) {
               <tbody>
                 {stats.bookings.map((b) => (
                   <tr key={b.order_id} style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-                    <td style={{ padding: "8px 6px", fontFamily: "monospace", color: "#f5b82e" }}>{b.order_code}</td>
+                    <td style={{ padding: "8px 6px", fontFamily: "monospace", color: "#0A84FF" }}>{b.order_code}</td>
                     <td style={{ padding: "8px 6px" }}>
                       <div><strong>{b.customer_name}</strong></div>
                       <div style={{ fontSize: 11, color: "#94a3b8" }}>{b.customer_email || b.customer_phone || "—"}</div>

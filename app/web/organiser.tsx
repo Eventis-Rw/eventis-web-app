@@ -525,8 +525,8 @@ function PublishEvent({ event }: { event?: EventRow }) {
           style={{
             padding: 12,
             borderRadius: 12,
-            background: "rgba(245, 184, 46, 0.08)",
-            border: "1px solid rgba(245, 184, 46, 0.3)",
+            background: "rgba(10, 132, 255, 0.08)",
+            border: "1px solid rgba(10, 132, 255, 0.3)",
             display: "flex",
             flexDirection: "column",
             gap: 8,

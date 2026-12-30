@@ -25,9 +25,9 @@ export function buildVenue3DHtml(
   html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#090b10; font-family:Inter,system-ui,sans-serif; }
   #hud { position:fixed; left:12px; bottom:12px; display:flex; gap:6px; flex-wrap:wrap; z-index:10; }
   #hud button { background:rgba(15,18,26,0.85); color:#f3f4f6; border:1px solid rgba(255,255,255,0.16); border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; backdrop-filter:blur(8px); }
-  #hud button:hover { border-color:#f5b82e; color:#f5b82e; }
+  #hud button:hover { border-color:#0A84FF; color:#0A84FF; }
   #tip { position:fixed; top:12px; left:12px; background:rgba(15,18,26,0.82); color:#cbd5e1; border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:6px 10px; font-size:11px; pointer-events:none; }
-  #hoverLabel { position:fixed; top:12px; right:12px; background:rgba(15,18,26,0.92); color:#f5b82e; border:1px solid rgba(245,184,46,0.4); border-radius:10px; padding:6px 12px; font-size:12px; font-weight:600; display:none; }
+  #hoverLabel { position:fixed; top:12px; right:12px; background:rgba(15,18,26,0.92); color:#0A84FF; border:1px solid rgba(10, 132, 255,0.4); border-radius:10px; padding:6px 12px; font-size:12px; font-weight:600; display:none; }
 </style>
 </head>
 <body>
@@ -45,7 +45,7 @@ import { OrbitControls } from 'https://unpkg.com/three@0.170.0/examples/jsm/cont
 
 const STATUS_HEX = {
   available: 0x22c55e,
-  selected: 0xf5b82e,
+  selected: 0x0a84ff,
   temporarily_reserved: 0x38bdf8,
   payment_pending: 0xfb923c,
   sold: 0xef4444,
@@ -83,7 +83,7 @@ keyLight.position.set(16, 28, 18);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(1024, 1024);
 scene.add(keyLight);
-const stageSpot = new THREE.PointLight(0xf5b82e, 2.2, 42);
+const stageSpot = new THREE.PointLight(0x0a84ff, 2.2, 42);
 stageSpot.position.set(0, 8, -10);
 scene.add(stageSpot);
 const rimSpot = new THREE.PointLight(0x38bdf8, 1.4, 42);
@@ -295,7 +295,7 @@ function renderScene(state) {
     if (isSel) {
       const ring = new THREE.Mesh(
         new THREE.RingGeometry(Math.max(iw, id) * 0.54, Math.max(iw, id) * 0.62, 32),
-        new THREE.MeshBasicMaterial({ color: 0xf5b82e, side: THREE.DoubleSide }),
+        new THREE.MeshBasicMaterial({ color: 0x0a84ff, side: THREE.DoubleSide }),
       );
       ring.rotation.x = -Math.PI / 2;
       ring.position.y = baseY + 0.05;

@@ -1,17 +1,17 @@
 .web-frame {
-  --background: #08080a;
+  --background: #000000;
   --foreground: #ffffff;
-  --muted: #9a9ba5;
-  --line: rgba(255, 255, 255, 0.09);
+  --muted: #9e9e9e;
+  --line: #2a2a2a;
   --glass-border: rgba(255, 255, 255, 0.14);
-  --panel: #151519;
-  --elevated: #1c1c22;
-  --secondary: #1c1c22;
-  --glass: rgba(20, 20, 24, 0.72);
-  --accent: #f5b82e;
-  --accent-surface: rgba(245, 184, 46, 0.14);
-  --accent-ink: #f7c955;
-  --accent-on: #141108;
+  --panel: #1c1c1e;
+  --elevated: #1e1e1e;
+  --secondary: #1e1e1e;
+  --glass: rgba(28, 28, 30, 0.76);
+  --accent: #0a84ff;
+  --accent-surface: #0c1929;
+  --accent-ink: #2e96ff;
+  --accent-on: #ffffff;
   background: var(--background);
   color: var(--foreground);
   font:
@@ -94,7 +94,7 @@
 }
 .web-frame .web-cta {
   background: var(--accent);
-  color: var(--accent-on, #141108);
+  color: var(--accent-on, #ffffff);
   border-color: transparent;
   border-radius: 999px;
 }
@@ -114,7 +114,7 @@
 .drawer-inner {
   display: flex;
   flex-direction: column;
-  background: #08080a;
+  background: #000000;
 }
 .web-side {
   position: sticky;
@@ -401,7 +401,7 @@
 }
 .discover-search button {
   background: var(--accent);
-  color: var(--accent-on, #141108);
+  color: var(--accent-on, #FFFFFF);
   border: 0;
 }
 .web-global-search button {
@@ -468,7 +468,7 @@
   background: var(--secondary);
 }
 .web-filters a[aria-current] {
-  color: var(--accent-on, #141108);
+  color: var(--accent-on, #FFFFFF);
   background: var(--accent);
   border-color: transparent;
 }
@@ -1968,7 +1968,7 @@ a.web-row:hover strong,
 }
 .unread-count {
   background: var(--accent);
-  color: var(--accent-on, #141108);
+  color: var(--accent-on, #FFFFFF);
   min-width: 19px;
   padding: 1px 5px;
   text-align: center;
@@ -2330,7 +2330,7 @@ a.web-row:hover strong,
   border-radius: 50%;
   border: 0;
   background: var(--accent);
-  color: var(--accent-on, #141108);
+  color: var(--accent-on, #FFFFFF);
   flex: none;
 }
 .chat-send:hover {
@@ -2941,7 +2941,7 @@ a.web-row:hover strong,
   height: 68px;
   padding: 2px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #fde047, #f5b82e 55%, #b45309);
+  background: linear-gradient(135deg, #fde047, #0A84FF 55%, #b45309);
 }
 .story-ring-viewed {
   background: #3f424a;
@@ -2969,7 +2969,7 @@ a.web-row:hover strong,
   border: 2px solid var(--background);
   border-radius: 50%;
   background: var(--accent);
-  color: #141108;
+  color: #FFFFFF;
 }
 .story-ring .story-add-badge {
   top: auto;
@@ -3540,7 +3540,7 @@ a.web-row:hover strong,
   color: var(--muted);
 }
 .segmented button[aria-pressed="true"] {
-  color: var(--accent-on, #141108);
+  color: var(--accent-on, #FFFFFF);
   background: var(--accent);
 }
 .segmented button > span {

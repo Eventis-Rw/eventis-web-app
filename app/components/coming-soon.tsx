@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { EvieChatDrawer } from "./evie-chat";
 import { HandsParticleCanvas } from "./hands-particle-canvas";
 import "./coming-soon.css";
 
@@ -21,9 +22,11 @@ export const LEGAL_FOOTER_LINKS: { label: string; href: string }[] = [
 export function GetAppModal({
   open,
   onClose,
+  testingPhase = false,
 }: {
   open: boolean;
   onClose: () => void;
+  testingPhase?: boolean;
 }) {
   if (!open) return null;
 
@@ -38,12 +41,19 @@ export function GetAppModal({
       <div className="cs-modal" onClick={(event) => event.stopPropagation()}>
         <div className="cs-modal-head">
           <div>
+            {testingPhase ? (
+              <span className="cs-modal-badge">
+                <span className="cs-modal-badge-dot" aria-hidden="true" />
+                Available in testing phase
+              </span>
+            ) : null}
             <h2 id="get-app-title" className="cs-modal-title">
-              Get the Eventis App
+              {testingPhase ? "Eventis Web is in Testing" : "Get the Eventis App"}
             </h2>
             <p className="cs-modal-desc">
-              Discover events, join live rooms, and connect on iOS and Android
-              while Eventis Web is in development.
+              {testingPhase
+                ? "Eventis Web is currently available in testing phase. Download the Eventis mobile app on iOS and Android to get started right away."
+                : "Discover events, join live rooms, and connect on iOS and Android while Eventis Web is in development."}
             </p>
           </div>
           <button
@@ -155,7 +165,10 @@ export function LegalFooter({ activeHref }: { activeHref?: string }) {
 }
 
 export function ComingSoonLanding() {
-  const [appModalOpen, setAppModalOpen] = useState(false);
+  const [appModalMode, setAppModalMode] = useState<"closed" | "app" | "testing">(
+    "closed",
+  );
+  const [evieOpen, setEvieOpen] = useState(false);
 
   return (
     <div className="cs-root">
@@ -192,7 +205,7 @@ export function ComingSoonLanding() {
         <div className="cs-header-right">
           <button
             type="button"
-            onClick={() => setAppModalOpen(true)}
+            onClick={() => setAppModalMode("app")}
             className="cs-header-cta"
           >
             Get App
@@ -213,6 +226,65 @@ export function ComingSoonLanding() {
           </h1>
 
           <p className="cs-motto">Connecting people with possibilities.</p>
+
+          <div className="cs-hero-actions">
+            <div className="cs-hero-btn-wrap">
+              <button
+                type="button"
+                aria-describedby="get-started-testing-tip"
+                onClick={() => setAppModalMode("testing")}
+                className="cs-hero-btn cs-hero-btn-primary"
+              >
+                <span>Get Started</span>
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </button>
+              <span
+                id="get-started-testing-tip"
+                role="tooltip"
+                className="cs-hero-tooltip"
+              >
+                <span className="cs-hero-tooltip-dot" aria-hidden="true" />
+                Available in testing phase
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setEvieOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={evieOpen}
+              className="cs-hero-btn cs-hero-btn-secondary"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="cs-hero-evie-icon"
+              >
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+              <span>Chat with Evie</span>
+            </button>
+          </div>
         </div>
       </main>
 
@@ -220,7 +292,18 @@ export function ComingSoonLanding() {
       <LegalFooter />
 
       {/* Minimal Get App Modal */}
-      <GetAppModal open={appModalOpen} onClose={() => setAppModalOpen(false)} />
+      <GetAppModal
+        open={appModalMode !== "closed"}
+        testingPhase={appModalMode === "testing"}
+        onClose={() => setAppModalMode("closed")}
+      />
+
+      {/* Interactive Evie Assistant Chat Drawer */}
+      <EvieChatDrawer
+        open={evieOpen}
+        onClose={() => setEvieOpen(false)}
+        onOpenGetApp={() => setAppModalMode("app")}
+      />
     </div>
   );
 }

@@ -580,7 +580,7 @@ export function VenueDesignerStudio({
       )}
 
       {statusMsg && (
-        <div role="status" style={{ padding: "8px 14px", borderRadius: 10, background: "rgba(10, 132, 255,0.14)", border: "1px solid rgba(10, 132, 255,0.35)", color: "#fde68a", fontSize: 13 }}>
+        <div role="status" style={{ padding: "8px 14px", borderRadius: 10, background: "rgba(10, 132, 255,0.14)", border: "1px solid rgba(10, 132, 255,0.35)", color: "#64B5FF", fontSize: 13 }}>
           {statusMsg}
         </div>
       )}
@@ -763,7 +763,7 @@ export function VenueDesignerStudio({
                       borderRadius: 9,
                       border: "1px solid rgba(10, 132, 255,0.22)",
                       background: "rgba(10, 132, 255,0.08)",
-                      color: "#fde68a",
+                      color: "#64B5FF",
                       fontSize: 11.5,
                       textAlign: "left",
                       cursor: "pointer",

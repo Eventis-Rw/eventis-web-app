@@ -729,7 +729,7 @@ export function CustomerVenueBooking({ event }: { event: EventRow }) {
               </div>
             )}
             {statusMessage && (
-              <div role="status" style={{ padding: 10, borderRadius: 10, background: "rgba(10, 132, 255,0.14)", color: "#fde68a", fontSize: 12.5 }}>
+              <div role="status" style={{ padding: 10, borderRadius: 10, background: "rgba(10, 132, 255,0.14)", color: "#64B5FF", fontSize: 12.5 }}>
                 {statusMessage}
               </div>
             )}

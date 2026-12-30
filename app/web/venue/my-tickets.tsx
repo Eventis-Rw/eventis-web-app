@@ -62,7 +62,7 @@ export function MyDigitalTickets({ passId }: { passId?: string }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       {notice && (
-        <div role="status" style={{ padding: "8px 12px", borderRadius: 10, background: "rgba(10, 132, 255,0.14)", color: "#fde68a", fontSize: 13 }}>
+        <div role="status" style={{ padding: "8px 12px", borderRadius: 10, background: "rgba(10, 132, 255,0.14)", color: "#64B5FF", fontSize: 13 }}>
           {notice}
         </div>
       )}

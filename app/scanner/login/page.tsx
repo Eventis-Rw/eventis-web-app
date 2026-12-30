@@ -106,7 +106,7 @@ export default function ScannerLoginPage() {
             <div className="text-lg font-extrabold tracking-tight text-white">
               Eventis Scanner
             </div>
-            <div className="text-xs font-semibold uppercase tracking-widest text-[#F5B82E]">
+            <div className="text-xs font-semibold uppercase tracking-widest text-[#0A84FF]">
               Ticket Check-In Portal
             </div>
           </div>
@@ -144,7 +144,7 @@ export default function ScannerLoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="usher@venue.rw"
-              className="w-full h-11 rounded-xl bg-[#1B1B22] border border-white/12 px-3.5 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F5B82E]"
+              className="w-full h-11 rounded-xl bg-[#1B1B22] border border-white/12 px-3.5 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#0A84FF]"
             />
           </div>
 
@@ -163,14 +163,14 @@ export default function ScannerLoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your scanner password"
-              className="w-full h-11 rounded-xl bg-[#1B1B22] border border-white/12 px-3.5 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F5B82E]"
+              className="w-full h-11 rounded-xl bg-[#1B1B22] border border-white/12 px-3.5 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#0A84FF]"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-11 rounded-xl bg-[#F5B82E] text-[#141108] font-bold text-sm hover:brightness-105 transition disabled:opacity-60 cursor-pointer"
+            className="w-full h-11 rounded-xl bg-[#0A84FF] text-[#FFFFFF] font-bold text-sm hover:brightness-105 transition disabled:opacity-60 cursor-pointer"
           >
             {loading ? "Signing in…" : "Open Ticket Scanner"}
           </button>
@@ -182,7 +182,7 @@ export default function ScannerLoginPage() {
               type="button"
               disabled={loading}
               onClick={() => void handleContinueWithEventis()}
-              className="w-full h-11 rounded-xl bg-[#F5B82E]/12 border border-[#F5B82E]/35 text-[#F5B82E] font-semibold text-sm hover:bg-[#F5B82E]/20 transition disabled:opacity-60 cursor-pointer"
+              className="w-full h-11 rounded-xl bg-[#0A84FF]/12 border border-[#0A84FF]/35 text-[#0A84FF] font-semibold text-sm hover:bg-[#0A84FF]/20 transition disabled:opacity-60 cursor-pointer"
             >
               Continue with My Signed-In Eventis Account
             </button>
@@ -192,7 +192,7 @@ export default function ScannerLoginPage() {
         <div className="mt-6 text-center text-xs text-white/45 space-y-1">
           <p>First time scanning? Open the activation link in your invitation email to set your password.</p>
           <p>
-            <Link href="/" className="text-[#F5B82E] hover:underline">
+            <Link href="/" className="text-[#0A84FF] hover:underline">
               Back to Eventis Home
             </Link>
           </p>

@@ -366,8 +366,8 @@ export const AVAILABILITY_META: Record<
   selected: {
     label: "Selected",
     short: "Yours",
-    color: "#F5B82E",
-    bg: "rgba(245, 184, 46, 0.24)",
+    color: "#0A84FF",
+    bg: "rgba(10, 132, 255, 0.24)",
     symbol: "★",
   },
   temporarily_reserved: {
@@ -421,7 +421,7 @@ export const TICKET_CATEGORY_OPTIONS: Array<{
 }> = [
   { value: "early_bird", label: "Early Bird", color: "#38BDF8" },
   { value: "regular", label: "Regular", color: "#22C55E" },
-  { value: "vip", label: "VIP", color: "#F5B82E" },
+  { value: "vip", label: "VIP", color: "#0A84FF" },
   { value: "vvip", label: "VVIP", color: "#F97316" },
   { value: "student", label: "Student", color: "#A855F7" },
   { value: "corporate", label: "Corporate", color: "#0EA5E9" },

@@ -1,16 +1,16 @@
 @import "tailwindcss" source("./");
 
 :root {
-  --background: #08080a;
+  --background: #000000;
   --foreground: #ffffff;
-  --theme-surface: #08080a;
-  --theme-raised: rgba(20, 20, 24, 0.72);
+  --theme-surface: #000000;
+  --theme-raised: rgba(28, 28, 30, 0.78);
   --theme-text: #ffffff;
-  --theme-muted: #9e9ea8;
-  --theme-border: rgba(255, 255, 255, 0.09);
-  --brand-gold: #f5b82e;
-  --brand-gold-ink: #141108;
-  --brand-blue: #f5b82e;
+  --theme-muted: #9e9e9e;
+  --theme-border: #2a2a2a;
+  --brand-gold: #0a84ff;
+  --brand-gold-ink: #ffffff;
+  --brand-blue: #0a84ff;
 }
 
 @theme inline {

@@ -57,7 +57,7 @@ function AcceptInviteForm() {
             <div className="text-lg font-extrabold tracking-tight text-white">
               Eventis Scanner
             </div>
-            <div className="text-xs font-semibold uppercase tracking-widest text-[#F5B82E]">
+            <div className="text-xs font-semibold uppercase tracking-widest text-[#0A84FF]">
               Activate Staff Access
             </div>
           </div>
@@ -102,7 +102,7 @@ function AcceptInviteForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 8 characters"
-              className="w-full h-11 rounded-xl bg-[#1B1B22] border border-white/12 px-3.5 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F5B82E]"
+              className="w-full h-11 rounded-xl bg-[#1B1B22] border border-white/12 px-3.5 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#0A84FF]"
             />
           </div>
 
@@ -122,14 +122,14 @@ function AcceptInviteForm() {
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               placeholder="Repeat password"
-              className="w-full h-11 rounded-xl bg-[#1B1B22] border border-white/12 px-3.5 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F5B82E]"
+              className="w-full h-11 rounded-xl bg-[#1B1B22] border border-white/12 px-3.5 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#0A84FF]"
             />
           </div>
 
           <button
             type="submit"
             disabled={saving || !token}
-            className="w-full h-11 rounded-xl bg-[#F5B82E] text-[#141108] font-bold text-sm hover:brightness-105 transition disabled:opacity-60 cursor-pointer"
+            className="w-full h-11 rounded-xl bg-[#0A84FF] text-[#FFFFFF] font-bold text-sm hover:brightness-105 transition disabled:opacity-60 cursor-pointer"
           >
             {saving ? "Activating…" : "Activate & Open Scanner"}
           </button>
@@ -137,7 +137,7 @@ function AcceptInviteForm() {
 
         <div className="mt-5 text-center text-xs text-white/50">
           Already activated?{" "}
-          <Link href="/scanner/login" className="text-[#F5B82E] font-semibold hover:underline">
+          <Link href="/scanner/login" className="text-[#0A84FF] font-semibold hover:underline">
             Sign in here
           </Link>
         </div>

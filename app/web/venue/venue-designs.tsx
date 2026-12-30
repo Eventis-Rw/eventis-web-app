@@ -164,8 +164,8 @@ export function MyVenueDesigns() {
             value={importTargetEventId}
             onChange={(e) => setImportTargetEventId(e.target.value)}
             style={{
-              background: "rgba(245,184,46,0.1)",
-              border: "1px solid rgba(245,184,46,0.35)",
+              background: "rgba(10, 132, 255,0.1)",
+              border: "1px solid rgba(10, 132, 255,0.35)",
               borderRadius: 10,
               padding: "8px 12px",
               color: "#fde68a",
@@ -182,7 +182,7 @@ export function MyVenueDesigns() {
       </div>
 
       {notice && (
-        <div role="status" style={{ padding: "8px 12px", borderRadius: 10, background: "rgba(245,184,46,0.14)", color: "#fde68a", fontSize: 13 }}>
+        <div role="status" style={{ padding: "8px 12px", borderRadius: 10, background: "rgba(10, 132, 255,0.14)", color: "#fde68a", fontSize: 13 }}>
           {notice}
         </div>
       )}
@@ -241,8 +241,8 @@ export function MyVenueDesigns() {
                       cy={it.y}
                       rx={it.width / 2}
                       ry={it.height / 2}
-                      fill={it.bookable ? "#22c55e44" : "#f5b82e44"}
-                      stroke={it.bookable ? "#22c55e" : "#f5b82e"}
+                      fill={it.bookable ? "#22c55e44" : "#0A84FF44"}
+                      stroke={it.bookable ? "#22c55e" : "#0A84FF"}
                       strokeWidth={0.6}
                     />
                   ) : (
@@ -253,8 +253,8 @@ export function MyVenueDesigns() {
                       width={it.width}
                       height={it.height}
                       rx={1}
-                      fill={it.bookable ? "#22c55e44" : "#f5b82e44"}
-                      stroke={it.bookable ? "#22c55e" : "#f5b82e"}
+                      fill={it.bookable ? "#22c55e44" : "#0A84FF44"}
+                      stroke={it.bookable ? "#22c55e" : "#0A84FF"}
                       strokeWidth={0.6}
                     />
                   ),
@@ -264,7 +264,7 @@ export function MyVenueDesigns() {
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
                   <strong style={{ fontSize: 15 }}>{tpl.name}</strong>
-                  <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 999, background: "rgba(245,184,46,0.16)", color: "#fde68a" }}>
+                  <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 999, background: "rgba(10, 132, 255,0.16)", color: "#fde68a" }}>
                     {tpl.category}
                   </span>
                 </div>

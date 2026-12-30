@@ -62,7 +62,7 @@ export function MyDigitalTickets({ passId }: { passId?: string }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       {notice && (
-        <div role="status" style={{ padding: "8px 12px", borderRadius: 10, background: "rgba(245,184,46,0.14)", color: "#fde68a", fontSize: 13 }}>
+        <div role="status" style={{ padding: "8px 12px", borderRadius: 10, background: "rgba(10, 132, 255,0.14)", color: "#fde68a", fontSize: 13 }}>
           {notice}
         </div>
       )}
@@ -73,15 +73,15 @@ export function MyDigitalTickets({ passId }: { passId?: string }) {
             style={{
               borderRadius: 16,
               padding: 16,
-              background: "linear-gradient(155deg, rgba(245,184,46,0.12), rgba(16,19,29,0.96))",
-              border: "1px solid rgba(245,184,46,0.3)",
+              background: "linear-gradient(155deg, rgba(10, 132, 255,0.12), rgba(16,19,29,0.96))",
+              border: "1px solid rgba(10, 132, 255,0.3)",
               display: "flex",
               flexDirection: "column",
               gap: 8,
             }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12 }}>
-              <strong style={{ color: "#f5b82e" }}>{pass.tier_name}</strong>
+              <strong style={{ color: "#0A84FF" }}>{pass.tier_name}</strong>
               <span
                 style={{
                   padding: "2px 8px",

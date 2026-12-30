@@ -475,7 +475,7 @@ export function VenueDesignerStudio({
             }}
           />
           <span style={{ fontSize: 12, color: "#94a3b8" }}>
-            {summary.total_bookable} bookable · <strong style={{ color: "#f5b82e" }}>{summary.total_seats} seats</strong>
+            {summary.total_bookable} bookable · <strong style={{ color: "#0A84FF" }}>{summary.total_seats} seats</strong>
             {overlaps.size > 0 && (
               <span style={{ marginLeft: 8, color: "#f87171", fontWeight: 700 }}>
                 ⚠ {overlaps.size} overlapping
@@ -497,7 +497,7 @@ export function VenueDesignerStudio({
                   fontWeight: 700,
                   border: 0,
                   cursor: "pointer",
-                  background: viewMode === m ? "#f5b82e" : "transparent",
+                  background: viewMode === m ? "#0A84FF" : "transparent",
                   color: viewMode === m ? "#111" : "#cbd5e1",
                 }}
               >
@@ -580,7 +580,7 @@ export function VenueDesignerStudio({
       )}
 
       {statusMsg && (
-        <div role="status" style={{ padding: "8px 14px", borderRadius: 10, background: "rgba(245,184,46,0.14)", border: "1px solid rgba(245,184,46,0.35)", color: "#fde68a", fontSize: 13 }}>
+        <div role="status" style={{ padding: "8px 14px", borderRadius: 10, background: "rgba(10, 132, 255,0.14)", border: "1px solid rgba(10, 132, 255,0.35)", color: "#fde68a", fontSize: 13 }}>
           {statusMsg}
         </div>
       )}
@@ -617,7 +617,7 @@ export function VenueDesignerStudio({
         <button
           type="button"
           className="web-button"
-          style={{ ...btnSm, borderColor: showGrid ? "#f5b82e" : undefined }}
+          style={{ ...btnSm, borderColor: showGrid ? "#0A84FF" : undefined }}
           onClick={() => setShowGrid((g) => !g)}
         >
           Grid {showGrid ? "ON" : "OFF"}
@@ -625,7 +625,7 @@ export function VenueDesignerStudio({
         <button
           type="button"
           className="web-button"
-          style={{ ...btnSm, borderColor: snapToGrid ? "#f5b82e" : undefined }}
+          style={{ ...btnSm, borderColor: snapToGrid ? "#0A84FF" : undefined }}
           onClick={() => setSnapToGrid((s) => !s)}
         >
           Snap {snapToGrid ? "ON" : "OFF"}
@@ -761,8 +761,8 @@ export function VenueDesignerStudio({
                     style={{
                       padding: "7px 9px",
                       borderRadius: 9,
-                      border: "1px solid rgba(245,184,46,0.22)",
-                      background: "rgba(245,184,46,0.08)",
+                      border: "1px solid rgba(10, 132, 255,0.22)",
+                      background: "rgba(10, 132, 255,0.08)",
                       color: "#fde68a",
                       fontSize: 11.5,
                       textAlign: "left",
@@ -911,7 +911,7 @@ export function VenueDesignerStudio({
                               rx={it.width / 2}
                               ry={it.height / 2}
                               fill={`${statusColor}2e`}
-                              stroke={isOverlap ? "#ef4444" : isSel ? "#f5b82e" : statusColor}
+                              stroke={isOverlap ? "#ef4444" : isSel ? "#0A84FF" : statusColor}
                               strokeWidth={isSel || isOverlap ? 0.75 : 0.4}
                             />
                           ) : (
@@ -922,7 +922,7 @@ export function VenueDesignerStudio({
                               height={it.height}
                               rx={1.2}
                               fill={`${statusColor}2e`}
-                              stroke={isOverlap ? "#ef4444" : isSel ? "#f5b82e" : statusColor}
+                              stroke={isOverlap ? "#ef4444" : isSel ? "#0A84FF" : statusColor}
                               strokeWidth={isSel || isOverlap ? 0.75 : 0.4}
                             />
                           )}
@@ -950,7 +950,7 @@ export function VenueDesignerStudio({
                             </text>
                           )}
                           {it.is_locked && (
-                            <text x={it.width / 2 - 1.5} y={-it.height / 2 + 2.2} fontSize={1.8} fill="#f5b82e">
+                            <text x={it.width / 2 - 1.5} y={-it.height / 2 + 2.2} fontSize={1.8} fill="#0A84FF">
                               🔒
                             </text>
                           )}
@@ -963,7 +963,7 @@ export function VenueDesignerStudio({
                               width={2.2}
                               height={2.2}
                               rx={0.5}
-                              fill="#f5b82e"
+                              fill="#0A84FF"
                               style={{ cursor: "nwse-resize" }}
                               onPointerDown={(e) => {
                                 e.stopPropagation();
@@ -1064,7 +1064,7 @@ export function VenueDesignerStudio({
                   cursor: "pointer",
                   fontSize: 12,
                   fontWeight: 700,
-                  background: rightTab === key ? "#f5b82e" : "rgba(255,255,255,0.06)",
+                  background: rightTab === key ? "#0A84FF" : "rgba(255,255,255,0.06)",
                   color: rightTab === key ? "#111" : "#cbd5e1",
                 }}
               >

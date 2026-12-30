@@ -171,14 +171,14 @@ export function EventisSaveIcon({
       >
         <path
           d="M6.5 3.5H17.5C18.88 3.5 20 4.62 20 6V17.4C20 19.35 17.85 20.48 16.25 19.38C14.78 18.36 13.45 17.9 12 17.9C10.55 17.9 9.22 18.36 7.75 19.38C6.15 20.48 4 19.35 4 17.4V6C4 4.62 5.12 3.5 6.5 3.5Z"
-          fill="#F5B82E"
-          stroke="#F5B82E"
+          fill="#0A84FF"
+          stroke="#0A84FF"
           strokeWidth="1.2"
           strokeLinejoin="round"
         />
         <path
           d="M8.9 10.85L11.05 13L15.35 8.7"
-          stroke="#141108"
+          stroke="#FFFFFF"
           strokeWidth="2.1"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -270,7 +270,7 @@ export function EventisDualHeartIcon({
     >
       <path
         d="M23.5 14C19.6 10.2 13.2 10.4 9.5 14.3C5.8 18.2 5.9 24.4 9.7 28.2L23.5 41.6L37.3 28.2C41.1 24.4 41.2 18.2 37.5 14.3C33.8 10.4 27.4 10.2 23.5 14Z"
-        fill="#F5B82E"
+        fill="#0A84FF"
         fillOpacity="0.92"
       />
       <path

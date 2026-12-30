@@ -301,7 +301,7 @@ export default function ScannerDashboardPage() {
                     setSelectedGateId("");
                     setLastResult(null);
                   }}
-                  className="w-full h-11 rounded-xl bg-[#1B1B22] border border-white/12 px-3 text-sm text-white focus:outline-none focus:border-[#F5B82E]"
+                  className="w-full h-11 rounded-xl bg-[#1B1B22] border border-white/12 px-3 text-sm text-white focus:outline-none focus:border-[#0A84FF]"
                 >
                   {staff.assigned_events.map((ev) => (
                     <option key={ev.event_id} value={ev.event_id}>
@@ -327,7 +327,7 @@ export default function ScannerDashboardPage() {
                       setSelectedGateId(e.target.value);
                       setScanMode("check_in");
                     }}
-                    className="w-full h-11 rounded-xl bg-[#1B1B22] border border-white/12 px-3 text-sm text-white focus:outline-none focus:border-[#F5B82E] disabled:opacity-60"
+                    className="w-full h-11 rounded-xl bg-[#1B1B22] border border-white/12 px-3 text-sm text-white focus:outline-none focus:border-[#0A84FF] disabled:opacity-60"
                   >
                     <option value="">All Entrances</option>
                     {eventGates.map((g) => (
@@ -404,7 +404,7 @@ export default function ScannerDashboardPage() {
 
                   {cameraActive ? (
                     <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                      <div className="w-48 h-48 border-2 border-[#F5B82E] rounded-2xl shadow-[0_0_0_9999px_rgba(0,0,0,0.42)]" />
+                      <div className="w-48 h-48 border-2 border-[#0A84FF] rounded-2xl shadow-[0_0_0_9999px_rgba(0,0,0,0.42)]" />
                     </div>
                   ) : (
                     <div className="p-6 text-center space-y-3">
@@ -414,7 +414,7 @@ export default function ScannerDashboardPage() {
                       <button
                         type="button"
                         onClick={() => void startCamera(facingMode)}
-                        className="px-5 py-2.5 rounded-xl bg-[#F5B82E] text-[#141108] font-bold text-sm hover:brightness-105 transition cursor-pointer"
+                        className="px-5 py-2.5 rounded-xl bg-[#0A84FF] text-[#FFFFFF] font-bold text-sm hover:brightness-105 transition cursor-pointer"
                       >
                         Enable Camera Scanner
                       </button>
@@ -459,7 +459,7 @@ export default function ScannerDashboardPage() {
                     Manual Ticket Code Verification
                   </h2>
                   <p className="text-xs text-white/55 leading-relaxed">
-                    Enter the unique ticket code (e.g. <code className="text-[#F5B82E]">EVT-8K2M-Q9P1</code>) printed on the attendee&apos;s digital or PDF pass. Payment status is verified directly with Eventis servers.
+                    Enter the unique ticket code (e.g. <code className="text-[#0A84FF]">EVT-8K2M-Q9P1</code>) printed on the attendee&apos;s digital or PDF pass. Payment status is verified directly with Eventis servers.
                   </p>
 
                   <form
@@ -476,12 +476,12 @@ export default function ScannerDashboardPage() {
                       value={manualCode}
                       onChange={(e) => setManualCode(e.target.value.toUpperCase())}
                       placeholder="EVT-XXXX-XXXX"
-                      className="w-full h-12 rounded-xl bg-[#1B1B22] border border-white/15 px-4 text-base font-mono font-bold tracking-wider text-[#F5B82E] placeholder:text-white/30 focus:outline-none focus:border-[#F5B82E]"
+                      className="w-full h-12 rounded-xl bg-[#1B1B22] border border-white/15 px-4 text-base font-mono font-bold tracking-wider text-[#0A84FF] placeholder:text-white/30 focus:outline-none focus:border-[#0A84FF]"
                     />
                     <button
                       type="submit"
                       disabled={verifying || !manualCode.trim()}
-                      className="w-full h-11 rounded-xl bg-[#F5B82E] text-[#141108] font-bold text-sm hover:brightness-105 transition disabled:opacity-50 cursor-pointer"
+                      className="w-full h-11 rounded-xl bg-[#0A84FF] text-[#FFFFFF] font-bold text-sm hover:brightness-105 transition disabled:opacity-50 cursor-pointer"
                     >
                       {verifying ? "Verifying Ticket…" : "Verify & Check In Ticket"}
                     </button>
@@ -531,7 +531,7 @@ function VerificationResultCard({
     : isWarning
       ? {
           box: "bg-amber-950/90 border-amber-400",
-          badge: "bg-amber-400 text-[#141108]",
+          badge: "bg-amber-400 text-[#FFFFFF]",
           title:
             result.outcome === "wrong_gate"
               ? "WRONG ENTRANCE — REDIRECT"
@@ -605,7 +605,7 @@ function VerificationResultCard({
                 <div className="text-white/55 uppercase font-semibold">
                   Assigned Seating
                 </div>
-                <div className="font-bold text-[#F5B82E] mt-0.5">
+                <div className="font-bold text-[#0A84FF] mt-0.5">
                   {[
                     result.ticket.section_name
                       ? `Sec ${result.ticket.section_name}`

@@ -318,6 +318,16 @@ body:has(.cs-root) {
   justify-content: center;
 }
 
+.cs-hero-btn-wrap.is-disabled {
+  cursor: not-allowed;
+  border-radius: 9999px;
+}
+
+.cs-hero-btn-wrap.is-disabled:focus-visible {
+  outline: 2px solid #0A84FF;
+  outline-offset: 3px;
+}
+
 .cs-hero-btn {
   display: inline-flex;
   height: 44px;
@@ -340,7 +350,7 @@ body:has(.cs-root) {
     color 160ms ease;
 }
 
-.cs-hero-btn:active {
+.cs-hero-btn:active:not(:disabled) {
   transform: scale(0.98);
 }
 
@@ -356,11 +366,18 @@ body:has(.cs-root) {
   box-shadow: 0 8px 24px rgba(10, 132, 255, 0.28);
 }
 
-.cs-hero-btn-primary:hover {
+.cs-hero-btn-primary:hover:not(:disabled) {
   border-color: #2E96FF;
   background-color: #2E96FF;
   box-shadow: 0 12px 30px rgba(10, 132, 255, 0.42);
   transform: translateY(-1px);
+}
+
+.cs-hero-btn-primary:disabled {
+  opacity: 0.55;
+  box-shadow: none;
+  pointer-events: none;
+  cursor: not-allowed;
 }
 
 .cs-hero-btn-secondary {

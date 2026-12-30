@@ -532,7 +532,7 @@ function PublishEvent({ event }: { event?: EventRow }) {
             gap: 8,
           }}
         >
-          <strong style={{ fontSize: 13, color: "#fde68a" }}>2D & 3D Venue Layout Setup</strong>
+          <strong style={{ fontSize: 13, color: "#64B5FF" }}>2D & 3D Venue Layout Setup</strong>
           <label>
             Choose an existing venue template (optional)
             <select

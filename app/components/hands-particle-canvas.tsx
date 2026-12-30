@@ -276,9 +276,9 @@ export function HandsParticleCanvas() {
       for (let i = 0; i < hot.length; i += 1) {
         const p = hot[i];
         const heat = p.heat;
-        const r = Math.round(255 - heat * 10);
-        const g = Math.round(255 - heat * 71);
-        const b = Math.round(255 - heat * 209);
+        const r = Math.round(255 - heat * 245);
+        const g = Math.round(255 - heat * 123);
+        const b = 255;
         const alpha = Math.min(1, p.baseAlpha + heat * 0.25);
         ctx.fillStyle = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
         ctx.beginPath();

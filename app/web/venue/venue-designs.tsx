@@ -168,7 +168,7 @@ export function MyVenueDesigns() {
               border: "1px solid rgba(10, 132, 255,0.35)",
               borderRadius: 10,
               padding: "8px 12px",
-              color: "#fde68a",
+              color: "#64B5FF",
               maxWidth: 260,
             }}
           >
@@ -182,7 +182,7 @@ export function MyVenueDesigns() {
       </div>
 
       {notice && (
-        <div role="status" style={{ padding: "8px 12px", borderRadius: 10, background: "rgba(10, 132, 255,0.14)", color: "#fde68a", fontSize: 13 }}>
+        <div role="status" style={{ padding: "8px 12px", borderRadius: 10, background: "rgba(10, 132, 255,0.14)", color: "#64B5FF", fontSize: 13 }}>
           {notice}
         </div>
       )}
@@ -264,7 +264,7 @@ export function MyVenueDesigns() {
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
                   <strong style={{ fontSize: 15 }}>{tpl.name}</strong>
-                  <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 999, background: "rgba(10, 132, 255,0.16)", color: "#fde68a" }}>
+                  <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 999, background: "rgba(10, 132, 255,0.16)", color: "#64B5FF" }}>
                     {tpl.category}
                   </span>
                 </div>

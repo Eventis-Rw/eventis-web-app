@@ -8,6 +8,7 @@ import { Icon, type IconName } from "./icons";
 import { logout, profileUpdated } from "./api";
 import { useData, useToken } from "./ui";
 import { Artwork } from "./presentation";
+import { EvieLauncher } from "../components/evie-chat";
 
 type NavItem = {
   label: string;
@@ -37,6 +38,19 @@ const primaryLinks: NavItem[] = [
   { label: "Settings", href: "/settings", icon: "settings", member: true },
   { label: "Help", href: "/help", icon: "globe" },
   { label: "About", href: "/about", icon: "sparkles" },
+];
+
+/** Browsing pages only: chats, checkouts and forms keep their own corner free. */
+const EVIE_PAGES = [
+  "/",
+  "/search",
+  "/tickets",
+  "/profile",
+  "/settings",
+  "/help",
+  "/love",
+  "/love/connections",
+  "/love/me",
 ];
 
 function Brand({
@@ -441,6 +455,10 @@ export function WebShell({ children }: { children: ReactNode }) {
           </nav>
         </div>
       </div>
+      {/* Outside .web-frame, whose button and input styles would override Evie's. */}
+      {EVIE_PAGES.includes(path) && (
+        <EvieLauncher platform={love ? "FINDLOVE" : "EVENTIS"} />
+      )}
     </CallsProvider>
   );
 }

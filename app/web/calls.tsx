@@ -125,7 +125,7 @@ export function CallsProvider({ children }: { children: ReactNode }) {
       if (!alive) return;
       connection = io(
         process.env.NEXT_PUBLIC_EVENTIS_API_URL ||
-          "http://139.84.244.29:3000",
+          "https://api.eventis.today",
         { transports: ["websocket"], auth: { token } },
       );
       socket.current = connection;

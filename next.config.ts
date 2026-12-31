@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const apiOrigin = (
   process.env.EVENTIS_API_URL ||
   process.env.EXPO_PUBLIC_API_URL ||
-  "http://139.84.244.29:3000"
+  "https://api.eventis.today"
 ).replace(/\/$/, "");
 
 const config: NextConfig = {

@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const apiOrigin = (
   process.env.EVENTIS_API_URL ||
+  process.env.NEXT_PUBLIC_EVENTIS_API_URL ||
   process.env.EXPO_PUBLIC_API_URL ||
   "https://api.eventis.today"
 ).replace(/\/$/, "");

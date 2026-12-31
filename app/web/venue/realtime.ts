@@ -17,7 +17,7 @@ export interface VenueRealtimeEvent {
 
 function getSocketOrigin(): string {
   return (
-    process.env.NEXT_PUBLIC_EVENTIS_API_URL || "http://139.84.244.29:3000"
+    process.env.NEXT_PUBLIC_EVENTIS_API_URL || "https://api.eventis.today"
   ).replace(/\/$/, "");
 }
 
